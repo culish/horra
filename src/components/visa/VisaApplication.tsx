@@ -37,6 +37,11 @@ const input =
 const DRAFT_KEY = "horra-visa-draft";
 
 const docKeys = ["passport", "photo", "ticket", "bank", "address", "sponsor", "kitas"] as const;
+type DocKey = (typeof docKeys)[number];
+type Doc = { id?: string; name?: string; busy?: boolean; error?: string };
+const requiredDocs: DocKey[] = ["passport", "photo"]; // also checked in /api/payments/order
+const MAX_FILE = 5 * 1024 * 1024; // same limits as src/lib/files.ts
+const ACCEPT = ".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp";
 
 /**
  * Online visa application in four steps: visa → applicant → documents → review & pay (Midtrans).
@@ -55,6 +60,7 @@ export function VisaApplication({ snap, catalog }: { snap: SnapConfig | null; ca
   });
   const [tier, setTier] = useState<VisaTier>("standard");
   const [values, setValues] = useState<Values>(empty);
+  const [docs, setDocs] = useState<Partial<Record<DocKey, Doc>>>({});
   const [confirm, setConfirm] = useState({ accurate: false, terms: false, privacy: false });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<Status>("idle");
@@ -67,13 +73,19 @@ export function VisaApplication({ snap, catalog }: { snap: SnapConfig | null; ca
     try {
       const raw = sessionStorage.getItem(DRAFT_KEY);
       if (raw) {
-        const d = JSON.parse(raw) as { visaId?: string; tier?: VisaTier; values?: Partial<Values> };
+        const d = JSON.parse(raw) as {
+          visaId?: string;
+          tier?: VisaTier;
+          values?: Partial<Values>;
+          docs?: Partial<Record<DocKey, Doc>>;
+        };
         // Restoring from browser storage has to happen after hydration, hence setState in an effect.
         // A visa picked from the catalogue link wins over the saved one.
         // eslint-disable-next-line react-hooks/set-state-in-effect
         if (d.visaId && getVisa(d.visaId, catalog) && !searchParams.get("visa")) setVisaId(d.visaId);
         if (d.tier === "standard" || d.tier === "express") setTier(d.tier);
         if (d.values) setValues((v) => ({ ...v, ...d.values }));
+        if (d.docs) setDocs(d.docs);
       }
     } catch {
       /* storage unavailable or corrupt: start empty */
@@ -84,11 +96,12 @@ export function VisaApplication({ snap, catalog }: { snap: SnapConfig | null; ca
   useEffect(() => {
     if (!restored.current) return;
     try {
-      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ visaId, tier, values }));
+      const saved = Object.fromEntries(Object.entries(docs).filter(([, d]) => d.id));
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ visaId, tier, values, docs: saved }));
     } catch {
       /* ignore */
     }
-  }, [visaId, tier, values]);
+  }, [visaId, tier, values, docs]);
 
   /** "12 March 2027" in the visitor's language, from a yyyy-mm-dd input value */
   const showDate = (iso: string) => {
@@ -147,8 +160,34 @@ export function VisaApplication({ snap, catalog }: { snap: SnapConfig | null; ca
     return false;
   }
 
+  async function upload(k: DocKey, file: File | undefined) {
+    if (!file) return;
+    const u = a.upload;
+    const put = (d: Doc) => setDocs((prev) => ({ ...prev, [k]: d }));
+    if (errors[`doc-${k}`]) setErrors((p) => ({ ...p, [`doc-${k}`]: "" }));
+    if (file.size > MAX_FILE) return put({ error: u.tooBig });
+    put({ busy: true });
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("/api/uploads", { method: "POST", body: form });
+      const body = (await res.json()) as { ok: boolean; id?: string; name?: string; reason?: string };
+      put(
+        body.ok
+          ? { id: body.id, name: body.name }
+          : { error: body.reason === "size" ? u.tooBig : body.reason === "type" ? u.badType : u.failed },
+      );
+    } catch {
+      put({ error: u.failed });
+    }
+  }
+
   function checkConfirm() {
     const e: Record<string, string> = {};
+    for (const k of docKeys) {
+      if (docs[k]?.busy) e[`doc-${k}`] = a.upload.uploading;
+      else if (requiredDocs.includes(k) && !docs[k]?.id) e[`doc-${k}`] = a.upload.missing;
+    }
     if (!confirm.accurate) e.accurate = a.mustConfirm;
     if (!confirm.terms) e.terms = a.mustConfirm;
     if (!confirm.privacy) e.privacy = a.mustConfirm;
@@ -165,14 +204,27 @@ export function VisaApplication({ snap, catalog }: { snap: SnapConfig | null; ca
         fetch("/api/payments/order", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ kind: "visa", locale, visa: visa.id, tier: effectiveTier, applicant: values }),
+          body: JSON.stringify({
+            kind: "visa",
+            locale,
+            visa: visa.id,
+            tier: effectiveTier,
+            applicant: values,
+            documents: Object.fromEntries(docKeys.flatMap((k) => (docs[k]?.id ? [[k, docs[k].id]] : []))),
+          }),
         }),
         loadSnap(snap),
       ]);
-      const body = (await res.json()) as { ok: boolean; token?: string; orderId?: string; reason?: string };
+      const body = (await res.json()) as {
+        ok: boolean;
+        token?: string;
+        orderId?: string;
+        reason?: string;
+        errors?: Record<string, string>;
+      };
       if (!body.ok || !body.token || !window.snap) {
         setStatus("error");
-        if (body.reason === "validation") goTo(1);
+        if (body.reason === "validation") goTo(body.errors?.documents ? 2 : 1);
         return;
       }
       setOrderId(body.orderId ?? "");
@@ -293,6 +345,7 @@ export function VisaApplication({ snap, catalog }: { snap: SnapConfig | null; ca
                         </option>
                       ))}
                   </optgroup>
+
                 ))}
               </select>
               <div className="mt-5 rounded-[6px] bg-sand p-5">
@@ -339,7 +392,6 @@ export function VisaApplication({ snap, catalog }: { snap: SnapConfig | null; ca
                     ))}
                 </div>
               </fieldset>
-
             </div>
           )}
 
@@ -433,13 +485,65 @@ export function VisaApplication({ snap, catalog }: { snap: SnapConfig | null; ca
             <div>
               <h2 className="mt-2 text-title font-semibold text-navy">{a.documentsTitle}</h2>
               <p className="mt-2 text-ink-soft">{a.documentsHint}</p>
+              <p className="mt-1 text-sm text-stone">{a.upload.hint}</p>
               <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-                {docKeys.map((k) => (
-                  <li key={k} className="flex gap-3 rounded-[6px] border border-navy/10 p-4">
-                    <FileText aria-hidden strokeWidth={1.6} className="mt-0.5 size-5 shrink-0 text-forest" />
-                    <span className="text-[0.9375rem] font-medium text-navy">{a.documents[k]}</span>
-                  </li>
-                ))}
+                {docKeys.map((k) => {
+                  const d = docs[k];
+                  const error = d?.error || errors[`doc-${k}`];
+                  return (
+                    <li key={k} className="rounded-[6px] border border-navy/10 p-4">
+                      <div className="flex gap-3">
+                        <FileText aria-hidden strokeWidth={1.6} className="mt-0.5 size-5 shrink-0 text-forest" />
+                        <label htmlFor={`apply-doc-${k}`} className="text-[0.9375rem] font-medium text-navy">
+                          {a.documents[k]}
+                          {!requiredDocs.includes(k) && (
+                            <span className="font-normal text-stone"> {t.common.optional}</span>
+                          )}
+                        </label>
+                      </div>
+                      {d?.id ? (
+                        <p className="mt-3 flex items-center justify-between gap-3 text-sm">
+                          <span className="flex min-w-0 items-center gap-1.5 text-forest">
+                            <CheckCircle2 aria-hidden className="size-4 shrink-0" />
+                            <span className="truncate">{d.name}</span>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setDocs((p) => ({ ...p, [k]: undefined }))}
+                            className="shrink-0 font-semibold text-forest underline-offset-4 hover:underline"
+                          >
+                            {a.upload.remove}
+                          </button>
+                        </p>
+                      ) : (
+                        <input
+                          id={`apply-doc-${k}`}
+                          type="file"
+                          accept={ACCEPT}
+                          disabled={d?.busy}
+                          aria-invalid={Boolean(error)}
+                          aria-describedby={error ? `apply-doc-${k}-error` : undefined}
+                          onChange={(e) => {
+                            upload(k, e.target.files?.[0]);
+                            e.target.value = "";
+                          }}
+                          className="mt-3 block w-full text-sm text-ink-soft file:mr-3 file:min-h-10 file:cursor-pointer file:rounded-[3px] file:border-0 file:bg-navy file:px-3 file:font-semibold file:text-ivory"
+                        />
+                      )}
+                      {d?.busy && (
+                        <p className="mt-2 flex items-center gap-1.5 text-sm text-stone">
+                          <LoaderCircle aria-hidden className="size-4 animate-spin" />
+                          {a.upload.uploading}
+                        </p>
+                      )}
+                      {error && !d?.busy && (
+                        <p id={`apply-doc-${k}-error`} className="mt-1.5 text-sm font-medium text-[#B42318]">
+                          {error}
+                        </p>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
               <div className="mt-8 space-y-4">
                 {(
@@ -496,6 +600,7 @@ export function VisaApplication({ snap, catalog }: { snap: SnapConfig | null; ca
                     [a.fields.arrival, showDate(values.arrival), 1],
                     [a.fields.email, values.email, 1],
                     [a.fields.phone, values.phone, 1],
+                    [a.documentsTitle, docKeys.flatMap((k) => (docs[k]?.id ? [docs[k].name] : [])).join(", "), 2],
                   ] as const
                 ).map(([k, v, s]) => (
                   <div key={k} className="grid gap-1 py-3 sm:grid-cols-3 sm:gap-4">

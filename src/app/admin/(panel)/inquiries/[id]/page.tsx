@@ -5,9 +5,11 @@ import { connection } from "next/server";
 import type { Metadata } from "next";
 import { DbMissing } from "@/components/admin/Gate";
 import { Card, DL, InquiryStatus, Loading, PageTitle } from "@/components/admin/ui";
-import { ActionForm } from "@/components/admin/forms";
+import { ActionForm, ConfirmButton } from "@/components/admin/forms";
+import { Documents } from "@/components/admin/Documents";
 import { Notes } from "@/components/admin/Notes";
 import { updateInquiryStatus } from "../../../actions";
+import { deleteInquiry, updateInquiry } from "../../../record-actions";
 import { can, requireUser } from "@/lib/admin/auth";
 import { formatDateTime, getInquiry, inquiryFields, inquiryStatuses, variantLabels } from "@/lib/admin/data";
 import { dbProblem } from "@/lib/db";
@@ -56,6 +58,23 @@ async function Content({ params }: { params: PageProps<"/admin/inquiries/[id]">[
               ])}
             />
           </Card>
+          {canEdit && (
+            <Card title="Ubah data">
+              <ActionForm
+                action={updateInquiry}
+                submit="Simpan perubahan"
+                fields={[
+                  { name: "id", label: "", type: "hidden", defaultValue: String(row.id) },
+                  ...inquiryFields(row).map((f) => ({
+                    name: `f_${f.name}`,
+                    label: f.label,
+                    type: f.value.length > 80 || f.value.includes("\n") ? ("textarea" as const) : ("text" as const),
+                    defaultValue: f.value,
+                  })),
+                ]}
+              />
+            </Card>
+          )}
           <Card title="Info">
             <DL
               rows={[
@@ -86,7 +105,16 @@ async function Content({ params }: { params: PageProps<"/admin/inquiries/[id]">[
               />
             </Card>
           )}
+          <Documents entity="inquiry" id={String(row.id)} canEdit={canEdit} />
           <Notes entity="inquiry" id={String(row.id)} canEdit={canEdit} />
+          {can(user.role, "delete") && (
+            <ConfirmButton
+              action={deleteInquiry}
+              fields={{ id: String(row.id) }}
+              label="Hapus inquiry ini"
+              confirm="Hapus inquiry ini beserta catatan dan dokumennya? Tidak bisa dibatalkan."
+            />
+          )}
         </div>
       </div>
     </>
