@@ -7,11 +7,26 @@ import { updatePrices, type FormState } from "@/app/admin/actions";
 import { Notice } from "./forms";
 import { inputClass } from "./styles";
 
-type Field = { name: string; label: string; value: string; unit: string; required?: boolean };
+type Field = {
+  name: string;
+  label: string;
+  value?: string;
+  unit?: string;
+  required?: boolean;
+  type?: "checkbox";
+  checked?: boolean;
+};
 export type PriceCard = { title: string; badge?: string; note?: string; fields: Field[] };
 
 function Input({ f, error }: { f: Field; error?: string }) {
   const id = `f-${f.name}`;
+  if (f.type === "checkbox")
+    return (
+      <label className="col-span-2 flex items-center gap-2.5 text-sm font-semibold text-navy">
+        <input id={id} type="checkbox" name={f.name} defaultChecked={f.checked} className="size-4 accent-forest" />
+        {f.label}
+      </label>
+    );
   return (
     <div>
       <label htmlFor={id} className="block text-sm font-semibold text-navy">

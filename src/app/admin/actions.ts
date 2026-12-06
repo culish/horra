@@ -375,6 +375,8 @@ export async function updatePrices(_: FormState, form: FormData): Promise<FormSt
   ]);
   const settings: [string, string][] = [
     ["usd_rate", String(num("usd_rate", 1_000, 100_000, { decimals: true }))],
+    ["usd_rate_auto", form.get("usd_rate_auto") ? "1" : "0"],
+    ["usd_rate_margin", String(num("usd_rate_margin", -50, 100, { optional: true, decimals: true }) ?? 0)],
     ...specialApproval.map((c): [string, string] => [
       `surcharge:${c}`,
       String(num(`surcharge:${c}`, 0, 1_000, { optional: true, decimals: true }) ?? 0),
