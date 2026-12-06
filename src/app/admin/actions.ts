@@ -35,6 +35,8 @@ export type FormState = {
   ok?: string;
   url?: string;
   expiresAt?: string;
+  invoice?: string;
+  pdf?: string;
 };
 
 const str = (f: FormData, k: string) => {
@@ -210,7 +212,7 @@ export async function createPaymentLink(_: FormState, form: FormData): Promise<F
   const me = await requireUser("edit");
   if (!linksConfigured()) return { error: "PAYMENT_LINK_SECRET belum diisi di server." };
   const result = validateLinkInput({
-    invoice: str(form, "invoice"),
+    invoice: str(form, "invoice") || (await nextInvoiceNumber()),
     amount: str(form, "amount"),
     description: str(form, "description"),
     customerName: str(form, "customerName"),
@@ -238,7 +240,23 @@ export async function createPaymentLink(_: FormState, form: FormData): Promise<F
       createdBy: me.id,
     });
   revalidatePath("/admin/payments");
-  return { url: url.toString(), expiresAt: new Date(link.expiresAt * 1000).toISOString() };
+  return {
+    url: url.toString(),
+    expiresAt: new Date(link.expiresAt * 1000).toISOString(),
+    invoice: link.invoice,
+    pdf: verified.ok ? `/admin/payments/${encodeURIComponent(baseOrderId(link, verified.linkId))}/invoice` : undefined,
+  };
+}
+
+// INV-<year>-0001, counting up per year (Jakarta time).
+// shortcut: two staff creating a link in the same second can get the same number; add a counter table if that happens.
+async function nextInvoiceNumber() {
+  const prefix = `INV-${new Date().toLocaleString("en-CA", { timeZone: "Asia/Jakarta", year: "numeric" })}-`;
+  const [row] = await query<{ n: number | null }>(
+    "SELECT MAX(CAST(SUBSTRING(reference, ?) AS UNSIGNED)) AS n FROM orders WHERE reference LIKE ?",
+    [prefix.length + 1, `${prefix}%`],
+  );
+  return prefix + String(Number(row?.n ?? 0) + 1).padStart(4, "0");
 }
 
 /** A payment received outside Midtrans (bank transfer, cash…), or one to track before it is paid. */

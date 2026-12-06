@@ -70,6 +70,11 @@ async function Content({ params }: { params: PageProps<"/admin/payments/[id]">["
         </NextLink>
       </p>
       <PageTitle title={order.customer_name ?? order.order_id} lead={order.description ?? undefined} />
+      <p className="mb-4 text-sm">
+        <a href={`/admin/payments/${encodeURIComponent(order.order_id)}/invoice`} className="text-forest underline">
+          Download invoice (PDF)
+        </a>
+      </p>
       <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
         <div className="space-y-6">
           <Card title="Pembayaran">
