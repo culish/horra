@@ -76,7 +76,7 @@ Testimonials, client logos, case studies, awards, certifications, statistics and
 ## Online visa portal
 
 - [ ] Typical processing time (working days) for standard and express, per visa — the form currently says only "regular" vs "prioritised".
-- [ ] Indicative USD rate for the approximate US$ prices shown to foreign visitors: `NEXT_PUBLIC_USD_IDR_RATE` (default 18,400, Dec 2026).
+- [ ] USD prices (converted from the IDR list at 18,400) and the USD→IDR checkout rate: set both in `/admin/prices`.
 - [ ] Promised response time for inquiries (e.g. "within 1 working day") once the team agrees.
 
 ## Online payments (Midtrans)
@@ -89,7 +89,7 @@ Testimonials, client logos, case studies, awards, certifications, statistics and
 ## Visa portal, prices and languages
 
 - [ ] **Visa prices** in `src/content/visa-catalog.ts`. They follow the public prices of an existing Indonesian visa agency, as requested. Where that agency shows a price range, the lower price was used as *standard* and the higher as *express*. Confirm every price, and that Horra wants to offer an express option.
-- [ ] **Bangladesh special discount (5%)** applies to every visa in the catalogue for applicants with a Bangladesh passport. Confirm the rate, and whether it should also apply to quoted services (it currently does not).
+- [ ] **Surcharge per nationality** (special immigration approval countries): 0% until set in `/admin/prices`.
 - [ ] Visa names, stay lengths and extension rules in the catalogue are a summary of current rules and must be checked against imigrasi.go.id before launch. Two short codes are labels made up for the site: `C·Art` (artist/performer visa) and `C·TdV` (Titre de Voyage).
 - [ ] What the visa price includes (government fees, service fee) and the **refund policy** if an application cannot be submitted or is refused — add to `/terms`.
 - [ ] Who receives visa orders (`INQUIRY_WEBHOOK_URL`, event `visa.application`) and contacts the applicant for documents within one working day, as the success message promises.

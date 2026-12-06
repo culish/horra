@@ -101,7 +101,7 @@ const SCHEMA = [
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX (entity, entity_id)
   ) DEFAULT CHARSET=utf8mb4`,
-  `CREATE TABLE IF NOT EXISTS visa_prices (
+  `CREATE TABLE IF NOT EXISTS visa_prices_usd (
     id VARCHAR(40) PRIMARY KEY,
     standard BIGINT NOT NULL,
     express BIGINT NULL,
@@ -109,6 +109,11 @@ const SCHEMA = [
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
   ) DEFAULT CHARSET=utf8mb4`,
   // Uploaded documents live in the database: private by default and they survive redeploys.
+  `CREATE TABLE IF NOT EXISTS settings (
+    k VARCHAR(60) PRIMARY KEY,
+    v VARCHAR(255) NOT NULL,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  ) DEFAULT CHARSET=utf8mb4`,
   `CREATE TABLE IF NOT EXISTS files (
     id CHAR(32) PRIMARY KEY,
     entity VARCHAR(20) NULL,

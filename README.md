@@ -130,9 +130,9 @@ Works with Zapier/Make webhooks, most CRMs, Formspree-style services, or a small
 
 Text lives in `src/i18n/messages/{en,id,zh,bn}.ts`. `en.ts` is the reference and defines the `Messages` type, so TypeScript fails the build if another language is missing a key. Keep `{placeholders}` unchanged when translating. Server components read text with `getT()` (`src/i18n/server.ts`); client components use `useI18n()` and receive only the subset picked in `pickClientMessages`. Internal links go through `@/components/ui/Link`, which adds the current locale prefix.
 
-### Visa prices and the Bangladesh discount
+### Visa prices, surcharges and the dollar rate
 
-Visa prices (IDR, per applicant, standard and optional express) are in `src/content/visa-catalog.ts`. Holders of a Bangladesh passport (nationality `BD`) get `BANGLADESH_DISCOUNT` (5%) off. The price is always recalculated on the server in `/api/payments/order`; the amount shown in the browser is never trusted.
+Visa prices are in US dollars (per applicant, standard and optional express) and are edited by staff in `/admin/prices` (table `visa_prices_usd`); `src/content/visa-catalog.ts` holds the defaults. Applicants from the countries in `specialApproval` pay a surcharge, a percentage per country set on the same page. Midtrans only accepts rupiah, so checkout charges the USD total times the rate set there (`settings.usd_rate`, default 18,400). The price is always recalculated on the server in `/api/payments/order`; the amount shown in the browser is never trusted.
 
 ### Staff area → `/admin`
 
@@ -147,7 +147,7 @@ Signed-in staff see payments and inquiries, create payment links, record payment
 
 There are three ways to pay, all through Midtrans Snap:
 
-- **Visa applications** (`/visa-immigration/apply`): the customer picks a visa from the catalogue, fills in the applicant form and pays the catalogue price. `POST /api/payments/order` with `kind: "visa"` validates the form, recalculates the price (with the Bangladesh discount), forwards the full order to `INQUIRY_WEBHOOK_URL` with `event: "visa.application"`, and opens Snap. Order ids look like `V-c1-…`.
+- **Visa applications** (`/visa-immigration/apply`): the customer picks a visa from the catalogue, fills in the applicant form and pays the catalogue price. `POST /api/payments/order` with `kind: "visa"` validates the form, recalculates the price (USD, plus any nationality surcharge, charged in IDR at the admin rate), forwards the full order to `INQUIRY_WEBHOOK_URL` with `event: "visa.application"`, and opens Snap. Order ids look like `V-c1-…`.
 - **Quoted services** (`/pay/online` and the "Pay online" form on the visa, business setup, trading and travel pages): the customer enters the amount from their quotation. `kind: "service"`, event `"service.payment"`, order ids `S-…`.
 - **Invoice links** (below), created by staff.
 

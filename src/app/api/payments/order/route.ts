@@ -13,7 +13,8 @@ import {
   type ServiceInput,
 } from "@/lib/payments/orders";
 import { recordOrder } from "@/lib/records";
-import { getVisaCatalog } from "@/lib/prices";
+import { getPricing } from "@/lib/prices";
+import { surchargeLabel } from "@/content/visa-catalog";
 import { isFileId, linkFiles } from "@/lib/files";
 
 /** Uploaded through /api/uploads in step 3 of the visa form; these two are required. */
@@ -23,7 +24,7 @@ const REQUIRED_DOCS = ["passport", "photo"];
  * Starts a Midtrans Snap checkout for an online order.
  *
  *  kind "visa":    { visa, tier, applicant, documents: { passport: fileId, … } }  → amount from the visa catalogue as set
- *                   in /admin/prices (+5% Bangladesh discount)
+ *                   in /admin/prices, in USD (+ nationality surcharge), charged in IDR at the admin rate
  *  kind "service": { service, amount, … }     → the amount on the customer's quotation
  *
  * The full order (including passport details for visas) is forwarded to INQUIRY_WEBHOOK_URL so the
@@ -76,7 +77,8 @@ export async function POST(request: Request) {
   const finishUrl = new URL(`/${language}/pay/finish`, siteConfig.url).toString();
 
   if (body.kind === "visa") {
-    const resolved = resolveVisa(body.visa, body.tier, await getVisaCatalog());
+    const { catalog, ...rates } = await getPricing();
+    const resolved = resolveVisa(body.visa, body.tier, catalog);
     if (!resolved) return json({ ok: false, reason: "validation", errors: { visa: "required" } }, 400);
     const checked = validateApplicant((body.applicant ?? {}) as ApplicantInput, jakartaToday());
     if (!checked.ok) return json({ ok: false, reason: "validation", errors: checked.errors }, 400);
@@ -90,7 +92,7 @@ export async function POST(request: Request) {
 
     const { visa, tier } = resolved;
     const a = checked.applicant;
-    const price = visaQuote(visa, tier, a.nationality);
+    const price = visaQuote(visa, tier, a.nationality, rates);
     const orderId = newOrderId(`V-${visa.id}`);
     const name = `${en.apply.visas[visa.id as keyof typeof en.apply.visas]?.name ?? visa.code}${tier === "express" ? " (express)" : ""}`;
 
@@ -101,8 +103,8 @@ export async function POST(request: Request) {
       orderId,
       language,
       visa: { id: visa.id, code: visa.code, name, tier },
-      price: { base: price.base, discount: price.discount, total: price.total, currency: "IDR" },
-      discountNote: price.discount ? "Bangladesh special discount 5%" : null,
+      price: { ...price, currency: "USD" },
+      surchargeNote: price.surcharge ? `${surchargeLabel(a.nationality)} (+${price.percent}%)` : null,
       applicant: a,
       documents: Object.keys(documents),
       submittedAt: new Date().toISOString(),
@@ -111,14 +113,14 @@ export async function POST(request: Request) {
       orderId,
       kind: "visa",
       status: "awaiting_payment",
-      amount: price.total,
+      amount: price.idr,
       customer: { name: a.fullName, email: a.email, phone: a.phone },
       description: name,
       reference: visa.code,
       details: {
         language,
         visa: { id: visa.id, code: visa.code, name, tier },
-        price: { base: price.base, discount: price.discount, total: price.total },
+        price,
         applicant: a,
       },
     });
@@ -129,14 +131,14 @@ export async function POST(request: Request) {
     try {
       const snap = await createSnapTransaction({
         orderId,
-        amount: price.total,
+        amount: price.idr,
         item: { id: visa.id, name },
         customer: { name: a.fullName, email: a.email, phone: a.phone },
         finishUrl,
         expiryMinutes: 60 * 24,
         custom: [orderId, `${visa.code} · ${a.nationality} · arrival ${a.arrival}`, "visa"],
       });
-      return json({ ok: true, token: snap.token, orderId, amount: price.total });
+      return json({ ok: true, token: snap.token, orderId, amount: price.idr });
     } catch (e) {
       console.error("[orders] visa checkout failed:", (e as Error).message);
       return json({ ok: false, reason: "provider_error" }, 502);

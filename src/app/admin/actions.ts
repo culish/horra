@@ -23,7 +23,7 @@ import { createLinkToken, linksConfigured, validateLinkInput, verifyLinkToken } 
 import { baseOrderId } from "@/lib/payments/midtrans";
 import { recordOrder } from "@/lib/records";
 import { EMAIL_RE, SERVICE_LIMITS } from "@/lib/payments/orders";
-import { visaCatalog } from "@/content/visa-catalog";
+import { specialApproval, visaCatalog } from "@/content/visa-catalog";
 
 /**
  * Server actions for /admin. Every action checks the signed-in user's permission itself:
@@ -352,25 +352,39 @@ export async function updateInquiryStatus(_: FormState, form: FormData): Promise
 // ---------------------------------------------------------------------------------------------
 // Prices
 
-export async function updateVisaPrices(_: FormState, form: FormData): Promise<FormState> {
+export async function updatePrices(_: FormState, form: FormData): Promise<FormState> {
   const me = await requireUser("edit");
   const errors: Record<string, string> = {};
-  const rows = visaCatalog.map((v) => {
-    const read = (k: string) => {
-      const raw = str(form, `${k}:${v.id}`).replace(/\D/g, "");
-      const n = raw ? Number(raw) : null;
-      if (n !== null && (n < SERVICE_LIMITS.min || n > SERVICE_LIMITS.max))
-        errors[`${k}:${v.id}`] = "Antara 10.000 dan 1.000.000.000.";
-      return n;
-    };
-    const standard = read("standard");
-    if (standard === null) errors[`standard:${v.id}`] = "Wajib diisi.";
-    return [v.id, standard, read("express"), me.id];
-  });
-  if (Object.keys(errors).length) return { error: "Periksa harga yang ditandai.", errors };
+  /** A number from the form (dots/commas as thousands separators are ignored for whole numbers). */
+  const num = (name: string, min: number, max: number, { optional = false, decimals = false } = {}) => {
+    const raw = str(form, name).replace(/\s/g, "");
+    if (!raw) {
+      if (!optional) errors[name] = "Wajib diisi.";
+      return null;
+    }
+    const n = Number(decimals ? raw.replace(",", ".") : raw.replace(/[.,]/g, ""));
+    if (!Number.isFinite(n) || n < min || n > max || (!decimals && !Number.isInteger(n)))
+      errors[name] = `Angka ${decimals ? "" : "bulat "}antara ${min.toLocaleString("id-ID")} dan ${max.toLocaleString("id-ID")}.`;
+    return n;
+  };
+  const visas = visaCatalog.map((v) => [
+    v.id,
+    num(`standard:${v.id}`, 1, 100_000),
+    num(`express:${v.id}`, 1, 100_000, { optional: true }),
+    me.id,
+  ]);
+  const settings: [string, string][] = [
+    ["usd_rate", String(num("usd_rate", 1_000, 100_000, { decimals: true }))],
+    ...specialApproval.map((c): [string, string] => [
+      `surcharge:${c}`,
+      String(num(`surcharge:${c}`, 0, 1_000, { optional: true, decimals: true }) ?? 0),
+    ]),
+  ];
+  if (Object.keys(errors).length) return { error: "Periksa angka yang ditandai.", errors };
   await execute(
-    "INSERT INTO visa_prices (id, standard, express, updated_by) VALUES ? ON DUPLICATE KEY UPDATE standard = VALUES(standard), express = VALUES(express), updated_by = VALUES(updated_by)",
-    [rows],
+    "INSERT INTO visa_prices_usd (id, standard, express, updated_by) VALUES ? ON DUPLICATE KEY UPDATE standard = VALUES(standard), express = VALUES(express), updated_by = VALUES(updated_by)",
+    [visas],
   );
+  await execute("INSERT INTO settings (k, v) VALUES ? ON DUPLICATE KEY UPDATE v = VALUES(v)", [settings]);
   return { ok: "Harga disimpan dan langsung berlaku di website." };
 }

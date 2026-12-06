@@ -2,15 +2,15 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
-import { AlertCircle, BadgePercent, Check, CheckCircle2, Clock, FileText, LoaderCircle, Lock } from "lucide-react";
+import { AlertCircle, Check, CheckCircle2, Clock, FileText, LoaderCircle, Lock } from "lucide-react";
 import Link from "@/components/ui/Link";
 import { buttonClass } from "@/components/ui/primitives";
 import { useI18n, fmt } from "@/i18n/client";
 import { htmlLang } from "@/i18n/config";
 import { countryCodes } from "@/content/countries";
-import { BANGLADESH, getVisa, quote, visaCategories, type VisaProduct, type VisaTier } from "@/content/visa-catalog";
+import { getVisa, quote, visaCategories, type Surcharges, type VisaProduct, type VisaTier } from "@/content/visa-catalog";
 import { jakartaToday, validateApplicant, type Applicant, type ErrorCode } from "@/lib/payments/orders";
-import { formatIdr } from "@/lib/format";
+import { formatIdr, formatUsd } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { loadSnap, type SnapConfig } from "@/components/payments/snap";
 
@@ -47,7 +47,16 @@ const ACCEPT = ".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,
  * Online visa application in four steps: visa → applicant → documents → review & pay (Midtrans).
  * The price shown here is for display; the server recalculates it from the catalogue.
  */
-export function VisaApplication({ snap, catalog }: { snap: SnapConfig | null; catalog: VisaProduct[] }) {
+export function VisaApplication({
+  snap,
+  catalog,
+  ...rates
+}: {
+  snap: SnapConfig | null;
+  catalog: VisaProduct[];
+  surcharges: Surcharges;
+  rate: number;
+}) {
   const { t, locale } = useI18n();
   const a = t.apply;
   const names = a.visas;
@@ -113,8 +122,7 @@ export function VisaApplication({ snap, catalog }: { snap: SnapConfig | null; ca
 
   const visa = getVisa(visaId, catalog)!;
   const effectiveTier: VisaTier = visa.express ? tier : "standard";
-  const price = quote(visa, effectiveTier, values.nationality);
-  const isBd = values.nationality === BANGLADESH;
+  const price = quote(visa, effectiveTier, values.nationality, rates);
 
   const countries = useMemo(() => {
     let dn: Intl.DisplayNames | undefined;
@@ -385,7 +393,7 @@ export function VisaApplication({ snap, catalog }: { snap: SnapConfig | null; ca
                             {k === "standard" ? a.standardHint : a.expressHint}
                           </span>
                           <span className="mt-1 block font-bold text-navy tabular-nums">
-                            {formatIdr(k === "express" ? visa.express! : visa.standard, locale)}
+                            {formatUsd(k === "express" ? visa.express! : visa.standard, locale)}
                           </span>
                         </span>
                       </label>
@@ -471,12 +479,6 @@ export function VisaApplication({ snap, catalog }: { snap: SnapConfig | null; ca
                   { full: true },
                 )}
               </div>
-              {isBd && (
-                <p className="mt-6 flex items-center gap-2 rounded-[6px] bg-gold/15 px-4 py-3 text-[0.9375rem] font-semibold text-gold-ink">
-                  <BadgePercent aria-hidden className="size-5 shrink-0" />
-                  {a.bdApplied}
-                </p>
-              )}
             </div>
           )}
 
@@ -655,7 +657,7 @@ export function VisaApplication({ snap, catalog }: { snap: SnapConfig | null; ca
                       ? a.windowOpen
                       : status === "loading"
                         ? a.preparing
-                        : fmt(a.payNow, { amount: formatIdr(price.total, locale) })}
+                        : fmt(a.payNow, { amount: formatUsd(price.total, locale) })}
                   </button>
                 )
               )}
@@ -721,20 +723,24 @@ export function VisaApplication({ snap, catalog }: { snap: SnapConfig | null; ca
           <dl className="mt-6 space-y-2.5 border-t border-ivory/15 pt-5 text-[0.9375rem]">
             <div className="flex justify-between gap-4">
               <dt className="text-mist">{a.price}</dt>
-              <dd className="tabular-nums">{formatIdr(price.base, locale)}</dd>
+              <dd className="tabular-nums">{formatUsd(price.base, locale)}</dd>
             </div>
-            {price.discount > 0 && (
-              <div className="flex justify-between gap-4 text-gold">
-                <dt>{a.bdDiscount}</dt>
-                <dd className="tabular-nums">−{formatIdr(price.discount, locale)}</dd>
+            {price.surcharge > 0 && (
+              <div className="flex justify-between gap-4">
+                <dt className="text-mist">
+                  {fmt(values.nationality === "BD" ? a.surchargeBd : a.surcharge, { percent: price.percent })}
+                </dt>
+                <dd className="tabular-nums">+{formatUsd(price.surcharge, locale)}</dd>
               </div>
             )}
             <div className="flex items-baseline justify-between gap-4 border-t border-ivory/15 pt-3">
               <dt className="font-semibold">{a.total}</dt>
-              <dd className="text-title font-bold tabular-nums">{formatIdr(price.total, locale)}</dd>
+              <dd className="text-title font-bold tabular-nums">{formatUsd(price.total, locale)}</dd>
             </div>
           </dl>
-          {!isBd && <p className="mt-5 text-sm leading-relaxed text-mist">{a.bdNotice}</p>}
+          <p className="mt-4 text-sm leading-relaxed text-mist">
+            {fmt(a.chargedIdr, { idr: formatIdr(price.idr, locale), rate: formatIdr(price.rate, locale) })}
+          </p>
         </div>
       </aside>
     </div>

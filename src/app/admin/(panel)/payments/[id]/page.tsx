@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import type { Metadata } from "next";
 import { DbMissing } from "@/components/admin/Gate";
-import { Card, DL, Loading, OrderStatus, PageTitle, idr } from "@/components/admin/ui";
+import { Card, DL, Loading, OrderStatus, PageTitle, idr, usd } from "@/components/admin/ui";
 import { ActionForm, ConfirmButton } from "@/components/admin/forms";
 import { Documents } from "@/components/admin/Documents";
 import { Notes } from "@/components/admin/Notes";
@@ -60,7 +60,9 @@ async function Content({ params }: { params: PageProps<"/admin/payments/[id]">["
   > | null;
   const applicant = details?.applicant as Record<string, unknown> | undefined;
   const visa = details?.visa as { name?: string; tier?: string } | undefined;
-  const price = details?.price as { base?: number; discount?: number } | undefined;
+  const price = details?.price as
+    | { base?: number; surcharge?: number; percent?: number; total?: number; rate?: number; discount?: number }
+    | undefined;
   const extra = Object.entries(details ?? {}).filter(([k]) => !["applicant", "visa", "price"].includes(k));
   const canEdit = can(user.role, "edit");
 
@@ -123,6 +125,14 @@ async function Content({ params }: { params: PageProps<"/admin/payments/[id]">["
               <DL
                 rows={[
                   ...Object.entries(applicant).map(([k, v]) => [labels[k] ?? k, show(v)] as [string, string]),
+                  // Visa orders since prices moved to USD carry the rate they were charged at
+                  ...(price?.rate
+                    ? ([
+                        ["Harga", usd(price.base ?? 0)],
+                        ...(price.surcharge ? [[`Biaya tambahan (+${price.percent}%)`, usd(price.surcharge)]] : []),
+                        ["Total", `${usd(price.total ?? 0)} × kurs ${idr(price.rate)}`],
+                      ] as [string, string][])
+                    : []),
                   ...(price?.discount ? [["Diskon", idr(price.discount)] as [string, string]] : []),
                 ]}
               />

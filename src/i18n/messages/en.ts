@@ -349,10 +349,6 @@ export const en = {
     applyNow: "Apply now",
     seePrices: "See visas & prices",
     trust: ["Prices shown up front", "Secure online payment via Midtrans", "Document check before submission", "Website in 4 languages"],
-    bdTitle: "Special offer for citizens of Bangladesh",
-    bdText:
-      "Bangladeshi passport holders get a special 5% discount on every visa and KITAS price. The discount is applied automatically when you choose Bangladesh as your nationality in the application form.",
-    bdBadge: "Bangladesh −5%",
     catalogTitle: "Choose your visa",
     catalogIntro:
       "Prices are per applicant. Pick what your trip is for to narrow the list, then choose standard or express processing in the form.",
@@ -367,11 +363,10 @@ export const en = {
     stepsNote:
       "Approval and processing time are decided by the Indonesian immigration authorities, not by Horra Prime Group.",
     tableTitle: "Price list",
-    tableIntro: "All prices in Indonesian rupiah (IDR) per applicant.",
+    tableIntro: "All prices in US dollars (USD) per applicant.",
     colVisa: "Visa",
     colStandard: "Standard",
     colExpress: "Express",
-    colBd: "Bangladesh (−5%)",
     otherTitle: "Other visa and stay-permit services",
     otherIntro: "For these services the fee depends on your situation. Ask us, and pay online once you receive a quote.",
     kitasTitle: "Investor KITAS",
@@ -392,8 +387,8 @@ export const en = {
         a: "The price is the total we charge per applicant for the visa type and processing option shown, for preparing, checking and submitting the application. If a government fee changes, we tell you before submitting.",
       },
       {
-        q: "How does the Bangladesh discount work?",
-        a: "Choose Bangladesh as the nationality in the application form. The 5% discount is calculated automatically and shown in the order summary before you pay. It applies to the applicant's passport nationality.",
+        q: "Why do some nationalities pay more?",
+        a: "Applicants from some countries need special immigration approval for an Indonesian visa, which takes extra work. For these nationalities a surcharge is added automatically and shown in the order summary before you pay.",
       },
       {
         q: "How do I pay?",
@@ -478,14 +473,14 @@ export const en = {
     summary: "Order summary",
     applicant: "Applicant",
     price: "Price",
-    bdDiscount: "Bangladesh special discount (5%)",
+    surcharge: "Visa with Special Immigration Approval (+{percent}%)",
+    surchargeBd: "Special Immigration & Intel Clearance Required for Visa approval (+{percent}%)",
     total: "Total to pay",
     payNow: "Pay {amount} now",
     preparing: "Preparing secure payment…",
     windowOpen: "Payment window open…",
     paymentMethods: "Bank transfer (virtual account), QRIS, e-wallet or card — processed by Midtrans.",
-    bdApplied: "Bangladesh discount applied",
-    bdNotice: "Citizens of Bangladesh get 5% off — choose Bangladesh as nationality to apply it.",
+    chargedIdr: "Charged in Indonesian rupiah via Midtrans: {idr} (US$1 = {rate})",
     unavailableTitle: "Online payment is not switched on yet",
     unavailableText: "Your application could not be paid online. Please send it to us as a consultation request instead, or contact our team.",
     sandbox: "Sandbox mode: test payments only, no real money is moved.",
@@ -512,7 +507,6 @@ export const en = {
       purposeLabel: "What is your trip for?",
       purposes: {"tourism": "Holiday & family", "business": "Business, events & training", "invest": "Investment", "live": "Living in Indonesia", "extend": "Extensions"},
       showAll: "Show all {count} visas",
-      usdNote: "US$ amounts are estimates. You pay in Indonesian rupiah.",
       all: "All visas",
       B: "Visa on arrival",
       C: "Visit visas",
@@ -525,8 +519,6 @@ export const en = {
         E: "Limited stay permits for living in Indonesia.",
       },
       apply: "Apply now",
-      bdBadge: "BD −5%",
-      bdPrice: "Bangladesh from",
       stay: "Stay",
       extension: "Extension",
     },
@@ -1179,7 +1171,7 @@ export const en = {
         {
           h: "Online visa orders and payments",
           p: [
-            "Visa prices shown on this website are per applicant and are confirmed in the order summary before payment. The Bangladesh special discount of 5% applies to applicants with a Bangladeshi passport. Payments are processed by Midtrans. For cancellations or refunds, contact us and we will confirm in writing what applies to your order.",
+            "Visa prices shown on this website are per applicant and are confirmed in the order summary before payment. Prices are in US dollars; Midtrans charges the equivalent in Indonesian rupiah at the rate shown before payment. Applicants from countries that need special immigration approval pay a surcharge, shown in the order summary. Payments are processed by Midtrans. For cancellations or refunds, contact us and we will confirm in writing what applies to your order.",
           ],
         },
         {
