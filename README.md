@@ -81,7 +81,7 @@ All variables are optional; see [`.env.example`](./.env.example).
 | Variable                          | Purpose                                                                                  |
 | --------------------------------- | ---------------------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_SITE_URL`            | Production URL for canonical/OG/sitemap. Defaults to `https://horra-group.com`.            |
-| `NEXT_PUBLIC_CONTACT_EMAIL`       | Official email — becomes a `mailto:` link (default: hasan@horra-group.com)                |
+| `NEXT_PUBLIC_CONTACT_EMAIL`       | Official email — becomes a `mailto:` link (default: admin@horra-group.com)                |
 | `NEXT_PUBLIC_CONTACT_PHONE`       | Official phone — becomes a `tel:` link (default: +62 812 9232 2233)                      |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER`     | Digits in international format (e.g. `62812…`) — enables WhatsApp links and button     |
 | `NEXT_PUBLIC_OFFICE_ADDRESS`      | Office address, text only (default: Jl. Pesona Cinere Residence, Blok F No. 7)           |

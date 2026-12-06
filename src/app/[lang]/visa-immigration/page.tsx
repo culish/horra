@@ -3,7 +3,7 @@ import Link from "@/components/ui/Link";
 import { pageMetadata } from "@/lib/metadata";
 import { formatIdr } from "@/lib/format";
 import { sources } from "@/content/consulting";
-import { bangladeshPrice, visaCatalog, visaCategories } from "@/content/visa-catalog";
+import { bangladeshPrice, visaCategories } from "@/content/visa-catalog";
 import { getLocale, getT } from "@/i18n/server";
 import { PageHero, CTASection } from "@/components/sections/sections";
 import { FAQAccordion } from "@/components/sections/FAQAccordion";
@@ -12,6 +12,7 @@ import { ImmigrationDisclaimer, OfficialSources } from "@/components/ui/notices"
 import { InquiryForm } from "@/components/forms/InquiryForm";
 import { VisaCatalog } from "@/components/visa/VisaCatalog";
 import { ServicePaymentSlot } from "@/components/payments/PaymentSlot";
+import { WithPrices } from "@/components/visa/WithPrices";
 
 export async function generateMetadata() {
   const t = await getT();
@@ -23,7 +24,6 @@ export default async function VisaImmigrationPage() {
   const locale = await getLocale();
   const v = t.visa;
   const names = t.apply.visas;
-  const items = visaCatalog.map((p) => ({ ...p, bdStandard: bangladeshPrice(p.standard) }));
   // The Bangladesh discount is announced once in the banner; the price column only shows on the Bengali site
   const showBd = locale === "bn";
 
@@ -69,7 +69,11 @@ export default async function VisaImmigrationPage() {
         <Container>
           <SectionHeader id="visas-title" title={v.catalogTitle} intro={v.catalogIntro} />
           <div className="mt-12">
-            <VisaCatalog items={items} />
+            <WithPrices fallback={<div className="h-[40rem] animate-pulse rounded-[8px] bg-white" />}>
+              {(catalog) => (
+                <VisaCatalog items={catalog.map((p) => ({ ...p, bdStandard: bangladeshPrice(p.standard) }))} />
+              )}
+            </WithPrices>
           </div>
         </Container>
       </Section>
@@ -128,40 +132,44 @@ export default async function VisaImmigrationPage() {
                   )}
                 </tr>
               </thead>
-              {visaCategories.map((cat) => (
-                <tbody key={cat} className="divide-y divide-navy/8">
-                  <tr className="bg-ivory">
-                    <th
-                      colSpan={showBd ? 4 : 3}
-                      scope="colgroup"
-                      className="px-4 py-2 text-sm font-semibold text-stone"
-                    >
-                      {`${cat} · ${t.apply.catalog[cat]}`}
-                    </th>
-                  </tr>
-                  {visaCatalog
-                    .filter((p) => p.category === cat)
-                    .map((p) => (
-                      <tr key={p.id}>
-                        <th scope="row" className="px-4 py-3 font-medium text-navy">
-                          <Link href={`/visa-immigration/apply?visa=${p.id}`} className="hover:underline">
-                            {names[p.id as keyof typeof names].name}
-                          </Link>
+              <WithPrices>
+                {(catalog) =>
+                  visaCategories.map((cat) => (
+                    <tbody key={cat} className="divide-y divide-navy/8">
+                      <tr className="bg-ivory">
+                        <th
+                          colSpan={showBd ? 4 : 3}
+                          scope="colgroup"
+                          className="px-4 py-2 text-sm font-semibold text-stone"
+                        >
+                          {`${cat} · ${t.apply.catalog[cat]}`}
                         </th>
-                        <td className="px-4 py-3 text-right tabular-nums">{formatIdr(p.standard, locale)}</td>
-                        <td className="px-4 py-3 text-right tabular-nums">
-                          {p.express ? formatIdr(p.express, locale) : "—"}
-                        </td>
-                        {showBd && (
-                          <td className="px-4 py-3 text-right font-semibold text-gold-ink tabular-nums">
-                            {formatIdr(bangladeshPrice(p.standard), locale)}
-                            {p.express ? ` – ${formatIdr(bangladeshPrice(p.express), locale)}` : ""}
-                          </td>
-                        )}
                       </tr>
-                    ))}
-                </tbody>
-              ))}
+                      {catalog
+                        .filter((p) => p.category === cat)
+                        .map((p) => (
+                          <tr key={p.id}>
+                            <th scope="row" className="px-4 py-3 font-medium text-navy">
+                              <Link href={`/visa-immigration/apply?visa=${p.id}`} className="hover:underline">
+                                {names[p.id as keyof typeof names].name}
+                              </Link>
+                            </th>
+                            <td className="px-4 py-3 text-right tabular-nums">{formatIdr(p.standard, locale)}</td>
+                            <td className="px-4 py-3 text-right tabular-nums">
+                              {p.express ? formatIdr(p.express, locale) : "—"}
+                            </td>
+                            {showBd && (
+                              <td className="px-4 py-3 text-right font-semibold text-gold-ink tabular-nums">
+                                {formatIdr(bangladeshPrice(p.standard), locale)}
+                                {p.express ? ` – ${formatIdr(bangladeshPrice(p.express), locale)}` : ""}
+                              </td>
+                            )}
+                          </tr>
+                        ))}
+                    </tbody>
+                  ))
+                }
+              </WithPrices>
             </table>
           </div>
           <ImmigrationDisclaimer className="mt-10" />

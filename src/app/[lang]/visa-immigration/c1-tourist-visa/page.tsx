@@ -3,6 +3,7 @@ import { Check, FileText } from "lucide-react";
 import { pageMetadata } from "@/lib/metadata";
 import { sources } from "@/content/consulting";
 import { getVisa } from "@/content/visa-catalog";
+import { WithPrices } from "@/components/visa/WithPrices";
 import { getLocale, getT } from "@/i18n/server";
 import { formatIdr } from "@/lib/format";
 import { PageHero, ProcessSteps } from "@/components/sections/sections";
@@ -24,7 +25,6 @@ export default async function C1TouristVisaPage() {
   const t = await getT();
   const locale = await getLocale();
   const c = t.c1;
-  const visa = getVisa("c1")!;
   return (
     <>
       <PageHero
@@ -41,7 +41,12 @@ export default async function C1TouristVisaPage() {
           <>
             {c.lead}
             <span className="mt-5 block text-[1rem] font-semibold text-ivory">
-              {`${c.priceLabel}: ${formatIdr(visa.standard, locale)} – ${formatIdr(visa.express!, locale)}`}
+              <WithPrices>
+                {(catalog) => {
+                  const visa = getVisa("c1", catalog)!;
+                  return `${c.priceLabel}: ${formatIdr(visa.standard, locale)}${visa.express ? ` – ${formatIdr(visa.express, locale)}` : ""}`;
+                }}
+              </WithPrices>
               <span className="ml-2 rounded-full bg-gold/20 px-2.5 py-0.5 text-sm text-gold">
                 {t.apply.catalog.bdBadge}
               </span>

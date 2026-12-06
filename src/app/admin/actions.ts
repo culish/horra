@@ -22,7 +22,8 @@ import { activeAdminCount, getOrder, inquiryStatuses, manualStatuses } from "@/l
 import { createLinkToken, linksConfigured, validateLinkInput, verifyLinkToken } from "@/lib/payments/links";
 import { baseOrderId } from "@/lib/payments/midtrans";
 import { recordOrder } from "@/lib/records";
-import { EMAIL_RE } from "@/lib/payments/orders";
+import { EMAIL_RE, SERVICE_LIMITS } from "@/lib/payments/orders";
+import { visaCatalog } from "@/content/visa-catalog";
 
 /**
  * Server actions for /admin. Every action checks the signed-in user's permission itself:
@@ -346,4 +347,30 @@ export async function updateInquiryStatus(_: FormState, form: FormData): Promise
   await execute("UPDATE inquiries SET status = ? WHERE id = ?", [status, id]);
   revalidatePath(`/admin/inquiries/${id}`);
   return { ok: "Status disimpan." };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Prices
+
+export async function updateVisaPrices(_: FormState, form: FormData): Promise<FormState> {
+  const me = await requireUser("edit");
+  const errors: Record<string, string> = {};
+  const rows = visaCatalog.map((v) => {
+    const read = (k: string) => {
+      const raw = str(form, `${k}:${v.id}`).replace(/\D/g, "");
+      const n = raw ? Number(raw) : null;
+      if (n !== null && (n < SERVICE_LIMITS.min || n > SERVICE_LIMITS.max))
+        errors[`${k}:${v.id}`] = "Antara 10.000 dan 1.000.000.000.";
+      return n;
+    };
+    const standard = read("standard");
+    if (standard === null) errors[`standard:${v.id}`] = "Wajib diisi.";
+    return [v.id, standard, read("express"), me.id];
+  });
+  if (Object.keys(errors).length) return { error: "Periksa harga yang ditandai.", errors };
+  await execute(
+    "INSERT INTO visa_prices (id, standard, express, updated_by) VALUES ? ON DUPLICATE KEY UPDATE standard = VALUES(standard), express = VALUES(express), updated_by = VALUES(updated_by)",
+    [rows],
+  );
+  return { ok: "Harga disimpan dan langsung berlaku di website." };
 }

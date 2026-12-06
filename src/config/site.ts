@@ -25,7 +25,7 @@ export const siteConfig = {
   // The old .env.example shipped www.example.com; treat that placeholder as unset.
   url: value(process.env.NEXT_PUBLIC_SITE_URL?.replace(/^.*example\.com.*$/, "")) ?? "https://horra-group.com",
   contact: {
-    email: value(process.env.NEXT_PUBLIC_CONTACT_EMAIL) ?? "hasan@horra-group.com",
+    email: value(process.env.NEXT_PUBLIC_CONTACT_EMAIL) ?? "admin@horra-group.com",
     phone: value(process.env.NEXT_PUBLIC_CONTACT_PHONE) ?? "+62 812 9232 2233",
     whatsapp: whatsappDigits && whatsappDigits.length >= 8 ? whatsappDigits : undefined,
     address: value(process.env.NEXT_PUBLIC_OFFICE_ADDRESS) ?? "Jl. Pesona Cinere Residence, Blok F No. 7",
