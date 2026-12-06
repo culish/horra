@@ -7,7 +7,7 @@ Everything below is either missing from the company profile or needs professiona
 | Item | Where it appears | How to supply |
 | --- | --- | --- |
 | Brand guidelines and share image | Share image (logos are now in `src/assets/logo/`) | Replace `src/app/opengraph-image.png` |
-| Official WhatsApp number | Contact page, footer, floating WhatsApp button | `NEXT_PUBLIC_WHATSAPP_NUMBER` — until set, the confirmed phone number +62 812 9232 2233 is used. Confirm it is on WhatsApp. |
+| Official WhatsApp number | Contact page, footer, floating WhatsApp button | Confirmed (Dec 2026): +62 812 9232 2233, the same as the phone. Override with `NEXT_PUBLIC_WHATSAPP_NUMBER`. |
 | Operating hours | Contact page, footer (hidden until set) | `NEXT_PUBLIC_OFFICE_HOURS` |
 | Social media profiles | Footer | `NEXT_PUBLIC_SOCIAL_*` |
 | Production domain | Canonical URLs, sitemap, share links | `NEXT_PUBLIC_SITE_URL` |
@@ -43,7 +43,7 @@ The visa pages reproduce how the company profile describes its services. They ar
 ## 5. International Trading
 
 - [ ] Product lists for **Coconut Products, Petrochemical Products, Coal & Minerals, Seafood & Marine Products, Minerals** — the profile names these categories without products, so their pages show "range confirmed on request".
-- [x] "Coal & Minerals" and "Minerals" merged into one category (Dec 2026 UX review); /minerals redirects. Split again if the company prefers.
+- [x] "Coal & Minerals" and "Minerals" merged into one category (confirmed Dec 2026); /minerals redirects.
 - [ ] Whether to publish specifications, grades, origins, certifications, packaging, Incoterms or MOQs for any product (none are stated now).
 - [ ] Category introductions in `src/content/trading.ts` (general statements only).
 

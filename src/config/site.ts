@@ -12,7 +12,7 @@ const value = (v: string | undefined) => {
   return trimmed ? trimmed : undefined;
 };
 
-// WhatsApp defaults to the confirmed phone number (an Indonesian mobile) until a separate number is set.
+// WhatsApp: confirmed to be the same number as the phone (Dec 2026). Override with NEXT_PUBLIC_WHATSAPP_NUMBER.
 const whatsappDigits = (
   value(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER) ??
   value(process.env.NEXT_PUBLIC_CONTACT_PHONE) ??
