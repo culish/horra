@@ -4,7 +4,13 @@ import { createPaymentLink } from "@/app/admin/actions";
 import { ActionForm, CopyLink, type FieldSpec } from "./forms";
 
 const fields: FieldSpec[] = [
-  { name: "invoice", label: "Nomor invoice", required: true, placeholder: "INV-2026-0012", half: true },
+  {
+    name: "invoice",
+    label: "Nomor invoice",
+    placeholder: "Otomatis",
+    hint: "Kosongkan untuk nomor otomatis (INV-tahun-urut).",
+    half: true,
+  },
   {
     name: "amount",
     label: "Jumlah (IDR)",
@@ -29,7 +35,24 @@ const fields: FieldSpec[] = [
 export function PaymentLinkCreator() {
   return (
     <ActionForm action={createPaymentLink} fields={fields} submit="Buat link pembayaran">
-      {(state) => state.url && <CopyLink url={state.url} expiresAt={state.expiresAt} />}
+      {(state) =>
+        state.url && (
+          <>
+            <p className="text-sm text-charcoal">
+              Invoice <strong>{state.invoice}</strong>
+              {state.pdf && (
+                <>
+                  {" · "}
+                  <a href={state.pdf} className="text-forest underline">
+                    Download PDF
+                  </a>
+                </>
+              )}
+            </p>
+            <CopyLink url={state.url} expiresAt={state.expiresAt} />
+          </>
+        )
+      }
     </ActionForm>
   );
 }

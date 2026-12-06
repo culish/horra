@@ -22,7 +22,8 @@ const whatsappDigits = (
 export const siteConfig = {
   legalName: "PT. Horra Prime Group",
   name: "Horra Prime Group",
-  url: value(process.env.NEXT_PUBLIC_SITE_URL) ?? "http://localhost:3000",
+  // The old .env.example shipped www.example.com; treat that placeholder as unset.
+  url: value(process.env.NEXT_PUBLIC_SITE_URL?.replace(/^.*example\.com.*$/, "")) ?? "https://horra-group.com",
   contact: {
     email: value(process.env.NEXT_PUBLIC_CONTACT_EMAIL) ?? "hasan@horra-group.com",
     phone: value(process.env.NEXT_PUBLIC_CONTACT_PHONE) ?? "+62 812 9232 2233",
