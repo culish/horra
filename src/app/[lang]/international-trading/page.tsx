@@ -1,9 +1,9 @@
 import { pageMetadata } from "@/lib/metadata";
-import { tradingCategories } from "@/content/trading";
+import { productCount, tradingCategories } from "@/content/trading";
 import { getT } from "@/i18n/server";
 import { ServicePaymentSlot } from "@/components/payments/PaymentSlot";
 import { PageHero, ProcessSteps, CTASection } from "@/components/sections/sections";
-import { ProductCategoryCard } from "@/components/cards/cards";
+import { ProductCategoryCard, OtherCategoriesCard } from "@/components/cards/cards";
 import { ButtonLink, Container, Section, SectionHeader } from "@/components/ui/primitives";
 import { TradeDisclaimer } from "@/components/ui/notices";
 import { InquiryForm } from "@/components/forms/InquiryForm";
@@ -42,9 +42,12 @@ export default async function InternationalTradingPage() {
             intro={tr.categoriesIntro}
           />
           <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {tradingCategories.map((c) => (
-              <ProductCategoryCard key={c.slug} category={c} />
-            ))}
+            {tradingCategories
+              .filter((c) => productCount(c) > 0)
+              .map((c) => (
+                <ProductCategoryCard key={c.slug} category={c} />
+              ))}
+            <OtherCategoriesCard categories={tradingCategories.filter((c) => productCount(c) === 0)} />
           </div>
           <TradeDisclaimer className="mt-12" />
         </Container>

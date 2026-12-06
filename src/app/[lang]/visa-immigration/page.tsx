@@ -24,17 +24,15 @@ export default async function VisaImmigrationPage() {
   const v = t.visa;
   const names = t.apply.visas;
   const items = visaCatalog.map((p) => ({ ...p, bdStandard: bangladeshPrice(p.standard) }));
+  // The Bangladesh discount is announced once in the banner; the price column only shows on the Bengali site
+  const showBd = locale === "bn";
 
   return (
     <>
       <PageHero
         division="consulting"
-        label={v.label}
-        crumbs={[
-          { label: t.common.home, href: "/" },
-          { label: t.nav.items.consulting, href: "/business-consulting" },
-          { label: t.nav.groups.visa },
-        ]}
+        label={t.nav.groups.visa}
+        crumbs={[{ label: t.common.home, href: "/" }, { label: t.nav.groups.visa }]}
         title={v.title}
         lead={v.lead}
       >
@@ -122,15 +120,21 @@ export default async function VisaImmigrationPage() {
                   <th scope="col" className="px-4 py-3 text-right font-semibold">
                     {v.colExpress}
                   </th>
-                  <th scope="col" className="px-4 py-3 text-right font-semibold text-gold-ink">
-                    {v.colBd}
-                  </th>
+                  {showBd && (
+                    <th scope="col" className="px-4 py-3 text-right font-semibold text-gold-ink">
+                      {v.colBd}
+                    </th>
+                  )}
                 </tr>
               </thead>
               {visaCategories.map((cat) => (
                 <tbody key={cat} className="divide-y divide-navy/8">
                   <tr className="bg-ivory">
-                    <th colSpan={4} scope="colgroup" className="px-4 py-2 text-sm font-semibold text-stone">
+                    <th
+                      colSpan={showBd ? 4 : 3}
+                      scope="colgroup"
+                      className="px-4 py-2 text-sm font-semibold text-stone"
+                    >
                       {`${cat} · ${t.apply.catalog[cat]}`}
                     </th>
                   </tr>
@@ -147,10 +151,12 @@ export default async function VisaImmigrationPage() {
                         <td className="px-4 py-3 text-right tabular-nums">
                           {p.express ? formatIdr(p.express, locale) : "—"}
                         </td>
-                        <td className="px-4 py-3 text-right font-semibold text-gold-ink tabular-nums">
-                          {formatIdr(bangladeshPrice(p.standard), locale)}
-                          {p.express ? ` – ${formatIdr(bangladeshPrice(p.express), locale)}` : ""}
-                        </td>
+                        {showBd && (
+                          <td className="px-4 py-3 text-right font-semibold text-gold-ink tabular-nums">
+                            {formatIdr(bangladeshPrice(p.standard), locale)}
+                            {p.express ? ` – ${formatIdr(bangladeshPrice(p.express), locale)}` : ""}
+                          </td>
+                        )}
                       </tr>
                     ))}
                 </tbody>

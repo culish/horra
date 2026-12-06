@@ -44,6 +44,31 @@ export const visaCatalog: VisaProduct[] = [
 
 export const visaCategories: VisaCategory[] = ["B", "C", "D", "E"];
 
+/** What the traveller wants to do — used to filter the catalogue in plain language. */
+export type VisaPurpose = "tourism" | "business" | "invest" | "live" | "extend";
+export const visaPurposes: VisaPurpose[] = ["tourism", "business", "invest", "live", "extend"];
+export const purposeOf: Record<string, VisaPurpose[]> = {
+  b1: ["tourism", "business"],
+  "b1-ext": ["extend"],
+  c1: ["tourism", "business"],
+  c2: ["business"],
+  "c-ext": ["extend"],
+  c12: ["invest"],
+  c9: ["business"],
+  c16: ["business"],
+  artist: ["business"],
+  "c-titre": ["tourism"],
+  "d-multi": ["tourism", "business"],
+  d12: ["invest"],
+  e33g: ["live"],
+  e33f: ["live"],
+  e33e: ["live"],
+  e31: ["live"],
+  "e31-2y": ["live"],
+  e33: ["live"],
+  "kitas-ext": ["extend"],
+};
+
 export const getVisa = (id: unknown) => visaCatalog.find((v) => v.id === id);
 
 /** Special discount for citizens of Bangladesh (ISO 3166-1 alpha-2: BD). */

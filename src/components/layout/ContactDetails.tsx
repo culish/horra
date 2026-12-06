@@ -17,10 +17,21 @@ export async function ContactDetails({ tone = "light", className }: { tone?: "li
   const rows = [
     { key: "email", icon: Mail, label: c.email, value: email, href: email ? `mailto:${email}` : undefined },
     { key: "phone", icon: Phone, label: c.phone, value: phone, href: phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : undefined },
-    { key: "whatsapp", icon: MessageCircle, label: c.whatsapp, value: wa ? `+${siteConfig.contact.whatsapp}` : undefined, href: wa },
+    {
+      key: "whatsapp",
+      icon: MessageCircle,
+      label: c.whatsapp,
+      // Same number as the phone: show it in the same readable format
+      value: wa
+        ? phone && phone.replace(/\D/g, "") === siteConfig.contact.whatsapp
+          ? phone
+          : `+${siteConfig.contact.whatsapp}`
+        : undefined,
+      href: wa,
+    },
     { key: "office", icon: MapPin, label: c.office, value: address, href: undefined },
     { key: "hours", icon: Clock, label: c.hours, value: hours, href: undefined },
-  ];
+  ].filter((r) => r.value); // Unconfirmed details are left out instead of showing a placeholder
 
   return (
     <dl className={cn("space-y-4", className)}>
@@ -34,8 +45,7 @@ export async function ContactDetails({ tone = "light", className }: { tone?: "li
           <div className="min-w-0">
             <dt className={cn("text-sm", dark ? "text-mist" : "text-stone")}>{label}</dt>
             <dd className={cn("mt-0.5 break-words", dark ? "text-ivory" : "text-navy")}>
-              {value ? (
-                href ? (
+              {href ? (
                   <a
                     href={href}
                     className="font-medium underline decoration-current/30 underline-offset-4 hover:decoration-current"
@@ -43,11 +53,8 @@ export async function ContactDetails({ tone = "light", className }: { tone?: "li
                   >
                     {value}
                   </a>
-                ) : (
-                  <span className="whitespace-pre-line">{value}</span>
-                )
               ) : (
-                <span className={cn("italic", dark ? "text-mist/80" : "text-stone")}>{t.common.toBeConfirmed}</span>
+                <span className="whitespace-pre-line">{value}</span>
               )}
             </dd>
           </div>

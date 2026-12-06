@@ -18,6 +18,23 @@ export function getMainNav(t: Messages): NavItem[] {
     { id: "home", label: n.items.home, href: "/" },
     { id: "about", label: n.items.about, href: "/about" },
     {
+      id: "visa",
+      label: n.items.visa,
+      href: "/visa-immigration",
+      intro: n.intros.visa,
+      groups: [
+        {
+          heading: n.groups.visa,
+          links: [
+            { label: n.links.visaOverview, href: "/visa-immigration" },
+            { label: n.links.visaApply, href: "/visa-immigration/apply" },
+            { label: n.links.c1, href: "/visa-immigration/c1-tourist-visa" },
+            { label: n.links.kitas, href: "/visa-immigration/investor-kitas" },
+          ],
+        },
+      ],
+    },
+    {
       id: "consulting",
       label: n.items.consulting,
       href: "/business-consulting",

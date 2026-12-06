@@ -5,7 +5,6 @@ import { getT } from "@/i18n/server";
 import { PageHero, CTASection } from "@/components/sections/sections";
 import { DivisionCard } from "@/components/cards/cards";
 import { Container, Section, SectionHeader } from "@/components/ui/primitives";
-import { PendingContent } from "@/components/ui/notices";
 
 export async function generateMetadata() {
   const t = await getT();
@@ -68,23 +67,8 @@ export default async function AboutPage() {
         </Container>
       </Section>
 
-      <Section surface="sand" compact labelledBy="company-title">
-        <Container>
-          <h2 id="company-title" className="text-title font-semibold text-navy">
-            {a.companyInfo}
-          </h2>
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {a.pending.map((p) => (
-              <PendingContent key={p.title} title={p.title}>
-                <p>{p.text}</p>
-              </PendingContent>
-            ))}
-          </div>
-        </Container>
-      </Section>
-
       <CTASection
-        title={t.common.cta.buildTogether}
+        title={a.ctaTitle}
         primary={{ label: t.common.contactOurTeam, href: "/contact" }}
         secondary={{ label: t.nav.items.consulting, href: "/business-consulting" }}
       />
