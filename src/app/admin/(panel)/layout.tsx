@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import NextLink from "next/link";
-import { CreditCard, Inbox, KeyRound, LayoutDashboard, Link2, LogOut, Users } from "lucide-react";
+import { CreditCard, Inbox, KeyRound, LayoutDashboard, Link2, LogOut, Tag, Users } from "lucide-react";
 import { Wordmark } from "@/components/admin/Wordmark";
 import { can, getSessionUser, roleLabels } from "@/lib/admin/auth";
 import { dbProblem } from "@/lib/db";
@@ -48,6 +48,11 @@ async function Nav() {
         {can(user.role, "edit") && (
           <NextLink href="/admin/payment-links" className={link}>
             <Link2 className="size-4" /> Link pembayaran
+          </NextLink>
+        )}
+        {can(user.role, "edit") && (
+          <NextLink href="/admin/prices" className={link}>
+            <Tag className="size-4" /> Harga
           </NextLink>
         )}
         <NextLink href="/admin/inquiries" className={link}>

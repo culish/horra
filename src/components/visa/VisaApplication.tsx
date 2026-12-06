@@ -8,7 +8,7 @@ import { buttonClass } from "@/components/ui/primitives";
 import { useI18n, fmt } from "@/i18n/client";
 import { htmlLang } from "@/i18n/config";
 import { countryCodes } from "@/content/countries";
-import { BANGLADESH, getVisa, quote, visaCatalog, visaCategories, type VisaTier } from "@/content/visa-catalog";
+import { BANGLADESH, getVisa, quote, visaCategories, type VisaProduct, type VisaTier } from "@/content/visa-catalog";
 import { jakartaToday, validateApplicant, type Applicant, type ErrorCode } from "@/lib/payments/orders";
 import { formatIdr } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -42,7 +42,7 @@ const docKeys = ["passport", "photo", "ticket", "bank", "address", "sponsor", "k
  * Online visa application in four steps: visa → applicant → documents → review & pay (Midtrans).
  * The price shown here is for display; the server recalculates it from the catalogue.
  */
-export function VisaApplication({ snap }: { snap: SnapConfig | null }) {
+export function VisaApplication({ snap, catalog }: { snap: SnapConfig | null; catalog: VisaProduct[] }) {
   const { t, locale } = useI18n();
   const a = t.apply;
   const names = a.visas;
@@ -51,7 +51,7 @@ export function VisaApplication({ snap }: { snap: SnapConfig | null }) {
   // Preselect the visa from ?visa=… (links from the catalogue).
   const [visaId, setVisaId] = useState(() => {
     const id = searchParams.get("visa");
-    return id && getVisa(id) ? id : "c1";
+    return id && getVisa(id, catalog) ? id : "c1";
   });
   const [tier, setTier] = useState<VisaTier>("standard");
   const [values, setValues] = useState<Values>(empty);
@@ -71,7 +71,7 @@ export function VisaApplication({ snap }: { snap: SnapConfig | null }) {
         // Restoring from browser storage has to happen after hydration, hence setState in an effect.
         // A visa picked from the catalogue link wins over the saved one.
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        if (d.visaId && getVisa(d.visaId) && !searchParams.get("visa")) setVisaId(d.visaId);
+        if (d.visaId && getVisa(d.visaId, catalog) && !searchParams.get("visa")) setVisaId(d.visaId);
         if (d.tier === "standard" || d.tier === "express") setTier(d.tier);
         if (d.values) setValues((v) => ({ ...v, ...d.values }));
       }
@@ -98,7 +98,7 @@ export function VisaApplication({ snap }: { snap: SnapConfig | null }) {
       : iso;
   };
 
-  const visa = getVisa(visaId)!;
+  const visa = getVisa(visaId, catalog)!;
   const effectiveTier: VisaTier = visa.express ? tier : "standard";
   const price = quote(visa, effectiveTier, values.nationality);
   const isBd = values.nationality === BANGLADESH;
@@ -285,7 +285,7 @@ export function VisaApplication({ snap }: { snap: SnapConfig | null }) {
               >
                 {visaCategories.map((cat) => (
                   <optgroup key={cat} label={`${cat} · ${a.catalog[cat]}`}>
-                    {visaCatalog
+                    {catalog
                       .filter((p) => p.category === cat)
                       .map((p) => (
                         <option key={p.id} value={p.id}>

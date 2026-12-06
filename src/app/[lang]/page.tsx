@@ -2,6 +2,7 @@ import { Check } from "lucide-react";
 import { getDivisions } from "@/content/divisions";
 import { productCount, tradingCategories } from "@/content/trading";
 import { lowestPrice } from "@/content/visa-catalog";
+import { WithPrices } from "@/components/visa/WithPrices";
 import { getLocale, getT } from "@/i18n/server";
 import { pageMetadata } from "@/lib/metadata";
 import { formatIdr } from "@/lib/format";
@@ -37,7 +38,9 @@ export default async function HomePage() {
               <p className="mt-5 text-lead text-ivory/90">{h.visaLead}</p>
               <p className="mt-8 border-y border-ivory/20 py-5">
                 <span className="block text-sm text-ivory/90">{h.visaFrom}</span>
-                <span className="mt-1 block text-title font-semibold">{formatIdr(lowestPrice, locale)}</span>
+                <span className="mt-1 block text-title font-semibold">
+                  <WithPrices fallback={"\u00a0"}>{(catalog) => formatIdr(lowestPrice(catalog), locale)}</WithPrices>
+                </span>
               </p>
               {locale === "bn" && (
                 <p className="mt-5 inline-flex rounded-full bg-gold px-3.5 py-1.5 text-sm font-semibold text-navy-deep">

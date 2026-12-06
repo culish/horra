@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { pageMetadata } from "@/lib/metadata";
 import { snapConfig } from "@/lib/payments/config";
+import { getVisaCatalog } from "@/lib/prices";
 import { getT } from "@/i18n/server";
 import { PageHero } from "@/components/sections/sections";
 import { Container, Section } from "@/components/ui/primitives";
@@ -13,10 +14,10 @@ export async function generateMetadata() {
   return pageMetadata({ title: t.apply.metaTitle, description: t.apply.metaDescription, path: "/visa-immigration/apply" });
 }
 
-/** Payment keys are read per request so they can be changed without a rebuild. */
+/** Payment keys and prices are read per request so they can be changed without a rebuild. */
 async function LiveApplication() {
   await connection();
-  return <VisaApplication snap={snapConfig()} />;
+  return <VisaApplication snap={snapConfig()} catalog={await getVisaCatalog()} />;
 }
 
 export default async function VisaApplyPage() {

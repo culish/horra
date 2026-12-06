@@ -137,8 +137,12 @@ export function validateApplicant(
 
 export const isTier = (v: unknown): v is VisaTier => v === "standard" || v === "express";
 
-export function resolveVisa(visaId: unknown, tier: unknown): { visa: VisaProduct; tier: VisaTier } | null {
-  const visa = getVisa(visaId);
+export function resolveVisa(
+  visaId: unknown,
+  tier: unknown,
+  catalog: VisaProduct[],
+): { visa: VisaProduct; tier: VisaTier } | null {
+  const visa = getVisa(visaId, catalog);
   if (!visa) return null;
   const t: VisaTier = isTier(tier) && (tier === "standard" || visa.express) ? tier : "standard";
   return { visa, tier: t };
