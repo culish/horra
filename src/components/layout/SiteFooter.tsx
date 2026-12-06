@@ -1,5 +1,6 @@
 import Link from "@/components/ui/Link";
 import { siteConfig } from "@/config/site";
+import { midtransConfigured } from "@/lib/payments/midtrans";
 import { tradingCategories } from "@/content/trading";
 import { getT } from "@/i18n/server";
 import { Container } from "@/components/ui/primitives";
@@ -68,12 +69,12 @@ export async function SiteFooter() {
             {columns.map((col) => (
               <div key={col.heading}>
                 <p className="font-semibold">{col.heading}</p>
-                <ul className="mt-4 space-y-2.5">
+                <ul className="mt-3">
                   {col.links.map((link) => (
                     <li key={link.href}>
                       <Link
                         href={link.href}
-                        className="text-[0.9375rem] text-mist underline-offset-4 hover:text-ivory hover:underline"
+                        className="inline-flex min-h-10 items-center text-[0.9375rem] text-mist underline-offset-4 hover:text-ivory hover:underline"
                       >
                         {link.label}
                       </Link>
@@ -89,7 +90,7 @@ export async function SiteFooter() {
           <p>
             © <CurrentYear /> {siteConfig.legalName}. {n.footer.rights}
           </p>
-          <ul className="flex flex-wrap gap-x-6 gap-y-2">
+          <ul className="flex flex-wrap gap-x-6 [&_a]:inline-flex [&_a]:min-h-10 [&_a]:items-center">
             <li>
               <Link href="/privacy-policy" className="underline-offset-4 hover:text-ivory hover:underline">
                 {n.footer.privacy}
@@ -100,11 +101,14 @@ export async function SiteFooter() {
                 {n.footer.terms}
               </Link>
             </li>
-            <li>
-              <Link href="/pay/online" className="underline-offset-4 hover:text-ivory hover:underline">
-                {n.footer.payOnline}
-              </Link>
-            </li>
+            {/* Only offer online payment once Midtrans keys are set */}
+            {midtransConfigured() && (
+              <li>
+                <Link href="/pay/online" className="underline-offset-4 hover:text-ivory hover:underline">
+                  {n.footer.payOnline}
+                </Link>
+              </li>
+            )}
             {siteConfig.social.map((s) => (
               <li key={s.label}>
                 <a

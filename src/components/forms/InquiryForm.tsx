@@ -14,6 +14,7 @@ import {
 } from "@/lib/inquiry";
 import { buttonClass } from "@/components/ui/primitives";
 import { cn } from "@/lib/cn";
+import { htmlLang } from "@/i18n/config";
 import { useI18n, fmt } from "@/i18n/client";
 
 type Status = "idle" | "submitting" | "sent" | "demo" | "error";
@@ -49,7 +50,10 @@ export function InquiryForm({
 }) {
   const { t, locale } = useI18n();
   const f = t.form;
-  const fields = useMemo(() => getFields(variant, context, t.form, t.products), [variant, context, t]);
+  const fields = useMemo(
+    () => getFields(variant, context, t.form, t.products, htmlLang[locale]),
+    [variant, context, t, locale],
+  );
   const uid = useId().replace(/:/g, "");
   const formRef = useRef<HTMLFormElement>(null);
   const summaryRef = useRef<HTMLDivElement>(null);

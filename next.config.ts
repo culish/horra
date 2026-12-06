@@ -8,6 +8,12 @@ const nextConfig: NextConfig = {
     return [
       // The brief allows either path; the canonical page lives under /visa-immigration.
       { source: "/investor-kitas", destination: "/visa-immigration/investor-kitas", permanent: true },
+      // "Minerals" was merged into "Coal & Minerals"
+      {
+        source: "/:lang/international-trading/minerals",
+        destination: "/:lang/international-trading/coal-minerals",
+        permanent: true,
+      },
     ];
   },
   async headers() {

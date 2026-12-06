@@ -16,13 +16,14 @@ export function Wordmark({ tone = "light", className }: { tone?: "light" | "dark
     <Link href="/" aria-label={t.nav.homeAria} className={cn("flex min-w-0 items-center gap-2.5 sm:gap-3", className)}>
       <Image src={shield} alt="" priority className="h-10 w-auto shrink-0" sizes="34px" />
       <span
+        lang="en"
         className={cn(
           "text-[0.8125rem] leading-none tracking-[0.12em] whitespace-nowrap min-[400px]:text-[0.875rem] min-[400px]:tracking-[0.17em] sm:text-[0.9375rem]",
           dark ? "text-ivory" : "text-navy",
         )}
       >
         <span className="font-bold">HORRA</span>{" "}
-        <span className={cn("font-medium", dark ? "text-ivory/75" : "text-navy/70")}>PRIME GROUP</span>
+        <span className={cn("font-medium", dark ? "text-ivory/85" : "text-navy/85")}>PRIME GROUP</span>
       </span>
     </Link>
   );

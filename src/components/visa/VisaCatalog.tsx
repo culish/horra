@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { ArrowRight, CalendarDays, RefreshCw } from "lucide-react";
 import Link from "@/components/ui/Link";
-import { useI18n } from "@/i18n/client";
-import type { VisaCategory } from "@/content/visa-catalog";
-import { formatIdr } from "@/lib/format";
+import { useI18n, fmt } from "@/i18n/client";
+import { purposeOf, visaPurposes, type VisaCategory, type VisaPurpose } from "@/content/visa-catalog";
+import { formatIdr, formatUsdApprox } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
 export type CatalogItem = {
@@ -17,20 +17,35 @@ export type CatalogItem = {
   bdStandard: number;
 };
 
-type Tab = "all" | VisaCategory;
+type Tab = "all" | VisaPurpose;
 
-/** Visa cards with category tabs, modelled on an online visa portal. */
+/** Cards shown before "Show all" when no purpose is picked */
+const INITIAL = 6;
+
+/** Visa cards filtered by what the traveller wants to do, modelled on an online visa portal. */
 export function VisaCatalog({ items }: { items: CatalogItem[] }) {
   const { t, locale } = useI18n();
   const v = t.apply.visas;
   const [tab, setTab] = useState<Tab>("all");
+  const [expanded, setExpanded] = useState(false);
   const labels = t.apply.catalog;
-  const shown = tab === "all" ? items : items.filter((i) => i.category === tab);
+  const filtered = tab === "all" ? items : items.filter((i) => purposeOf[i.id]?.includes(tab));
+  const shown = tab === "all" && !expanded ? filtered.slice(0, INITIAL) : filtered;
+  // Foreign visitors see an approximate dollar amount; the Bangladesh price only in the Bengali site
+  const showUsd = locale !== "id";
+  const showBd = locale === "bn";
 
   return (
     <div>
-      <div role="tablist" aria-label={labels.all} className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-        {(["all", "B", "C", "D", "E"] as Tab[]).map((k) => (
+      <p id="visa-purpose-label" className="mb-3 font-semibold text-navy">
+        {labels.purposeLabel}
+      </p>
+      <div
+        role="tablist"
+        aria-labelledby="visa-purpose-label"
+        className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+      >
+        {(["all", ...visaPurposes] as Tab[]).map((k) => (
           <button
             key={k}
             type="button"
@@ -44,12 +59,10 @@ export function VisaCatalog({ items }: { items: CatalogItem[] }) {
                 : "border-navy/20 bg-white text-navy hover:border-navy/50",
             )}
           >
-            {k !== "all" && <span className="mr-1.5 opacity-70">{k}</span>}
-            {labels[k]}
+            {k === "all" ? labels.all : labels.purposes[k]}
           </button>
         ))}
       </div>
-      {tab !== "all" && <p className="mt-4 text-ink-soft">{labels.text[tab]}</p>}
 
       <ul role="tabpanel" className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((item) => {
@@ -63,9 +76,11 @@ export function VisaCatalog({ items }: { items: CatalogItem[] }) {
                 <span className="rounded-[4px] bg-navy px-2 py-1 text-xs font-bold tracking-wide text-ivory">
                   {item.code}
                 </span>
-                <span className="rounded-full bg-gold/15 px-2.5 py-1 text-xs font-semibold text-gold-ink">
-                  {labels.bdBadge}
-                </span>
+                {showBd && (
+                  <span className="rounded-full bg-gold/15 px-2.5 py-1 text-xs font-semibold text-gold-ink">
+                    {labels.bdBadge}
+                  </span>
+                )}
               </div>
               <h3 className="mt-4 text-lg leading-snug font-semibold text-navy">{copy.name}</h3>
               <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-soft">{copy.short}</p>
@@ -82,21 +97,33 @@ export function VisaCatalog({ items }: { items: CatalogItem[] }) {
                 </div>
               </dl>
               <div className="mt-auto pt-6">
-                <div className="border-t border-navy/10 pt-4">
-                  <p className="text-sm text-stone">{t.apply.price}</p>
-                  <p className="mt-0.5 text-xl font-bold text-navy tabular-nums">
-                    {formatIdr(item.standard, locale)}
-                    {item.express && (
-                      <span className="text-base font-semibold text-stone">
-                        {" – "}
-                        {formatIdr(item.express, locale)}
-                      </span>
-                    )}
-                  </p>
-                  <p className="mt-1 text-sm font-medium text-gold-ink">
+                <dl className="space-y-1.5 border-t border-navy/10 pt-4">
+                  {(
+                    [
+                      [t.apply.standard, item.standard],
+                      ...(item.express ? [[t.apply.express, item.express] as const] : []),
+                    ] as const
+                  ).map(([label, amount], i) => (
+                    <div key={label} className="flex items-baseline justify-between gap-3">
+                      <dt className="text-sm text-stone">{label}</dt>
+                      <dd className="text-right">
+                        <span
+                          className={cn("font-bold tabular-nums", i === 0 ? "text-xl text-navy" : "text-base text-navy/80")}
+                        >
+                          {formatIdr(amount, locale)}
+                        </span>
+                        {showUsd && (
+                          <span className="block text-xs text-stone tabular-nums">{formatUsdApprox(amount, locale)}</span>
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                {showBd && (
+                  <p className="mt-2 text-sm font-medium text-gold-ink">
                     {labels.bdPrice}: {formatIdr(item.bdStandard, locale)}
                   </p>
-                </div>
+                )}
                 <Link
                   href={`/visa-immigration/apply?visa=${item.id}`}
                   className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[3px] bg-navy px-5 text-[0.9375rem] font-semibold text-ivory transition-colors after:absolute after:inset-0 hover:bg-navy-soft"
@@ -109,6 +136,18 @@ export function VisaCatalog({ items }: { items: CatalogItem[] }) {
           );
         })}
       </ul>
+      {tab === "all" && !expanded && filtered.length > INITIAL && (
+        <div className="mt-8 text-center">
+          <button
+            type="button"
+            onClick={() => setExpanded(true)}
+            className="min-h-11 rounded-[3px] border border-navy/25 bg-white px-6 font-semibold text-navy hover:border-navy/60"
+          >
+            {fmt(labels.showAll, { count: filtered.length })}
+          </button>
+        </div>
+      )}
+      {showUsd && <p className="mt-6 text-sm text-stone">{labels.usdNote}</p>}
     </div>
   );
 }

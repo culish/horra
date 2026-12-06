@@ -9,16 +9,35 @@ import { getMainNav } from "@/content/navigation";
 import { languageAlternates } from "@/lib/metadata";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import "../globals.css";
 
 // Plus Jakarta Sans — designed by Tokotype, an Indonesian type foundry. Self-hosted (OFL-1.1).
-// Chinese and Bengali text falls back to the system fonts listed in globals.css.
+// Chinese text uses the system CJK fonts listed in globals.css (PingFang, Microsoft YaHei, Noto Sans SC).
 const jakarta = localFont({
   src: "../../fonts/plus-jakarta-sans-latin-wght-normal.woff2",
   weight: "200 800",
   style: "normal",
   display: "swap",
   variable: "--font-jakarta",
+});
+
+// Noto Sans Bengali (Google, OFL-1.1), Bengali subset only. The unicode-range means browsers
+// download it only for pages that contain Bengali text, so it is not preloaded.
+const bengali = localFont({
+  src: "../../fonts/noto-sans-bengali-bengali-wght-normal.woff2",
+  weight: "400 700",
+  style: "normal",
+  display: "swap",
+  preload: false,
+  variable: "--font-bengali",
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1",
+    },
+  ],
 });
 
 export function generateStaticParams() {
@@ -60,7 +79,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const t = getMessagesFor(lang);
 
   return (
-    <html lang={htmlLang[lang]} className={`${jakarta.variable} antialiased`}>
+    <html lang={htmlLang[lang]} className={`${jakarta.variable} ${bengali.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col">
         <I18nProvider locale={lang} t={pickClientMessages(t)}>
           <a
@@ -74,6 +93,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
             {children}
           </main>
           <SiteFooter />
+          <WhatsAppButton />
         </I18nProvider>
       </body>
     </html>

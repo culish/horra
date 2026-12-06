@@ -24,8 +24,8 @@ export const en = {
     toBeConfirmed: "To be confirmed",
     pendingConfirmation: "Pending confirmation",
     checkOfficialSources: "Check official sources",
-    contactOurTeam: "Contact Our Team",
-    exploreOurServices: "Explore Our Services",
+    contactOurTeam: "Contact our team",
+    exploreOurServices: "Explore our services",
     requestConsultation: "Request a consultation",
     breadcrumb: "Breadcrumb",
     language: "Language",
@@ -49,19 +49,21 @@ export const en = {
       oss: { label: "OSS — Online Single Submission", note: "Official business licensing system" },
     },
     cta: {
-      buildTogether: "Let’s Explore What We Can Build Together",
+      buildTogether: "Let’s explore what we can build together",
     },
   },
 
   nav: {
+    applyVisa: "Apply for a visa",
     main: "Main",
     mobile: "Mobile",
     menu: "Menu",
     close: "Close",
-    discuss: "Discuss Your Needs",
+    discuss: "Discuss your needs",
     overview: "{label} overview",
     submenu: "{label} menu",
     items: {
+      visa: "Visa",
       home: "Home",
       about: "About",
       consulting: "Business Consulting",
@@ -70,6 +72,7 @@ export const en = {
       contact: "Contact",
     },
     intros: {
+      visa: "Choose your Indonesian visa, see the price up front and apply online.",
       consulting: "Visas, stay permits and company setup for people and businesses coming to Indonesia.",
       trading: "Buyer inquiries for Indonesian commodities. Terms are confirmed for each inquiry.",
       travel: "Tickets, hotels, tours, transfers and guidance for trips in Indonesia.",
@@ -127,7 +130,7 @@ export const en = {
       name: "International Trading",
       summary:
         "Buyer inquiries for Indonesian commodities, from spices and palm oil products to coffee, cocoa and minerals.",
-      services: ["Spices & Herbs", "Palm Oil Products", "Coffee & Cocoa", "Five more categories"],
+      services: ["Spices & Herbs", "Palm Oil Products", "Coffee & Cocoa", "Four more categories"],
     },
     travel: {
       name: "Tours & Travel",
@@ -184,7 +187,7 @@ export const en = {
 
   hero: {
     company: "PT. Horra Prime Group",
-    title: "Your Trusted Partner for Business, Trade & Travel in Indonesia",
+    title: "Your trusted partner for business, trade & travel in Indonesia",
     lead: "Integrated business consulting, international trading, and travel assistance designed to connect opportunities across Indonesia and global markets.",
   },
 
@@ -199,7 +202,7 @@ export const en = {
     whyIntro: "How we work with clients, whichever division you come to us for.",
     tradingTitle: "Indonesian commodities for international buyers",
     tradingIntro:
-      "Eight product categories handled by our International Trading division. Availability, specifications and terms are confirmed for each inquiry.",
+      "Seven product categories handled by our International Trading division. Availability, specifications and terms are confirmed for each inquiry.",
     tradingLink: "View the trading division",
     visaLabel: "Visa & Immigration",
     visaTitle: "Apply for your Indonesian visa online",
@@ -218,6 +221,7 @@ export const en = {
   },
 
   about: {
+    ctaTitle: "Tell us what you are planning",
     metaTitle: "About",
     metaDescription:
       "PT. Horra Prime Group is an Indonesian company working across business consulting, international trading, and tours and travel.",
@@ -351,7 +355,7 @@ export const en = {
     bdBadge: "Bangladesh −5%",
     catalogTitle: "Choose your visa",
     catalogIntro:
-      "Prices are per applicant. Where two prices are shown, the lower one is standard processing and the higher one is express processing.",
+      "Prices are per applicant. Pick what your trip is for to narrow the list, then choose standard or express processing in the form.",
     stepsTitle: "How online application works",
     steps: [
       { title: "Choose your visa", text: "Compare visa types, stay length and price, then pick standard or express processing." },
@@ -413,9 +417,9 @@ export const en = {
     metaTitle: "Visa application",
     metaDescription: "Apply online for your Indonesian visa and pay securely with Midtrans.",
     title: "Visa application",
-    lead: "Four short steps. Your price, including any Bangladesh discount, is shown before you pay.",
+    lead: "Choose your visa, enter the applicant’s details and pay online. Your total is shown before you pay.",
     crumb: "Apply online",
-    stepLabels: ["Visa", "Applicant", "Documents", "Review & pay"],
+    stepLabels: ["Visa", "Applicant", "Requirements", "Review & pay"],
     stepOf: "Step {n} of {total}",
     back: "Back",
     next: "Continue",
@@ -497,6 +501,10 @@ export const en = {
     mustConfirm: "Please confirm to continue.",
     fixErrors: "Please check the highlighted fields.",
     catalog: {
+      purposeLabel: "What is your trip for?",
+      purposes: {"tourism": "Holiday & family", "business": "Business, events & training", "invest": "Investment", "live": "Living in Indonesia", "extend": "Extensions"},
+      showAll: "Show all {count} visas",
+      usdNote: "US$ amounts are estimates. You pay in Indonesian rupiah.",
       all: "All visas",
       B: "Visa on arrival",
       C: "Visit visas",
@@ -862,11 +870,13 @@ export const en = {
   },
 
   trading: {
+    otherTitle: "Other commodities",
+    otherText: "Product ranges for these categories are confirmed on request.",
     metaTitle: "International Trading",
     metaDescription:
       "Buyer inquiries for Indonesian commodities: spices and herbs, palm oil products, coffee and cocoa, coconut products, petrochemicals, coal and minerals, and seafood.",
     title: "International Trading",
-    lead: "We handle inquiries from international buyers for Indonesian commodities across eight product categories. Availability, specifications and terms are confirmed for each inquiry.",
+    lead: "We handle inquiries from international buyers for Indonesian commodities across seven product categories. Availability, specifications and terms are confirmed for each inquiry.",
     browse: "Browse categories",
     sendInquiry: "Send a product inquiry",
     categoriesTitle: "Product categories",
@@ -1111,10 +1121,10 @@ export const en = {
         {
           h: "Sharing",
           p: [
-            "We may share information with service providers who help us operate the website, take payments or handle inquiries, and — where your request requires it — with the Indonesian immigration authorities or partners involved in delivering the service. [To be completed: list categories of providers and any transfers outside Indonesia.]",
+            "We may share information with service providers who help us operate the website, take payments or handle inquiries, and — where your request requires it — with the Indonesian immigration authorities or partners involved in delivering the service.",
           ],
         },
-        { h: "Retention", p: ["[To be completed: how long inquiry and application data is kept and how it is deleted.]"] },
+        { h: "Retention", p: ["We keep this data only as long as needed to handle your request and meet legal obligations, and then delete it."] },
         {
           h: "Your choices",
           p: [
@@ -1161,7 +1171,7 @@ export const en = {
         {
           h: "Online visa orders and payments",
           p: [
-            "Visa prices shown on this website are per applicant and are confirmed in the order summary before payment. The Bangladesh special discount of 5% applies to applicants with a Bangladeshi passport. Payments are processed by Midtrans. [To be completed: refund policy if an application cannot be submitted or is refused.]",
+            "Visa prices shown on this website are per applicant and are confirmed in the order summary before payment. The Bangladesh special discount of 5% applies to applicants with a Bangladeshi passport. Payments are processed by Midtrans. For cancellations or refunds, contact us and we will confirm in writing what applies to your order.",
           ],
         },
         {
@@ -1180,7 +1190,7 @@ export const en = {
         },
         {
           h: "Governing law",
-          p: ["[To be confirmed: governing law and jurisdiction, e.g. the laws of the Republic of Indonesia.]"],
+          p: ["These terms are governed by the laws of the Republic of Indonesia."],
         },
         {
           h: "Changes",
