@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { pageMetadata } from "@/lib/metadata";
 import { snapConfig } from "@/lib/payments/config";
-import { getVisaCatalog } from "@/lib/prices";
+import { getPricing } from "@/lib/prices";
 import { getT } from "@/i18n/server";
 import { PageHero } from "@/components/sections/sections";
 import { Container, Section } from "@/components/ui/primitives";
@@ -17,7 +17,7 @@ export async function generateMetadata() {
 /** Payment keys and prices are read per request so they can be changed without a rebuild. */
 async function LiveApplication() {
   await connection();
-  return <VisaApplication snap={snapConfig()} catalog={await getVisaCatalog()} />;
+  return <VisaApplication snap={snapConfig()} {...await getPricing()} />;
 }
 
 export default async function VisaApplyPage() {

@@ -5,7 +5,7 @@ import { lowestPrice } from "@/content/visa-catalog";
 import { WithPrices } from "@/components/visa/WithPrices";
 import { getLocale, getT } from "@/i18n/server";
 import { pageMetadata } from "@/lib/metadata";
-import { formatIdr } from "@/lib/format";
+import { formatUsd } from "@/lib/format";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { CTASection } from "@/components/sections/sections";
 import { DivisionCard, ProductCategoryCard, OtherCategoriesCard } from "@/components/cards/cards";
@@ -39,14 +39,9 @@ export default async function HomePage() {
               <p className="mt-8 border-y border-ivory/20 py-5">
                 <span className="block text-sm text-ivory/90">{h.visaFrom}</span>
                 <span className="mt-1 block text-title font-semibold">
-                  <WithPrices fallback={"\u00a0"}>{(catalog) => formatIdr(lowestPrice(catalog), locale)}</WithPrices>
+                  <WithPrices fallback={"\u00a0"}>{(catalog) => formatUsd(lowestPrice(catalog), locale)}</WithPrices>
                 </span>
               </p>
-              {locale === "bn" && (
-                <p className="mt-5 inline-flex rounded-full bg-gold px-3.5 py-1.5 text-sm font-semibold text-navy-deep">
-                  {t.visa.bdBadge}
-                </p>
-              )}
               <div className="mt-8 flex flex-wrap gap-3">
                 <ButtonLink href="/visa-immigration/apply" variant="accent">
                   {h.visaApply}

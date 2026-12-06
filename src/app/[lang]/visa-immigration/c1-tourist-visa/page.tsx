@@ -5,7 +5,7 @@ import { sources } from "@/content/consulting";
 import { getVisa } from "@/content/visa-catalog";
 import { WithPrices } from "@/components/visa/WithPrices";
 import { getLocale, getT } from "@/i18n/server";
-import { formatIdr } from "@/lib/format";
+import { formatUsd } from "@/lib/format";
 import { PageHero, ProcessSteps } from "@/components/sections/sections";
 import { FAQAccordion } from "@/components/sections/FAQAccordion";
 import { ButtonLink, Container, Section, SectionHeader } from "@/components/ui/primitives";
@@ -44,12 +44,9 @@ export default async function C1TouristVisaPage() {
               <WithPrices>
                 {(catalog) => {
                   const visa = getVisa("c1", catalog)!;
-                  return `${c.priceLabel}: ${formatIdr(visa.standard, locale)}${visa.express ? ` – ${formatIdr(visa.express, locale)}` : ""}`;
+                  return `${c.priceLabel}: ${formatUsd(visa.standard, locale)}${visa.express ? ` – ${formatUsd(visa.express, locale)}` : ""}`;
                 }}
               </WithPrices>
-              <span className="ml-2 rounded-full bg-gold/20 px-2.5 py-0.5 text-sm text-gold">
-                {t.apply.catalog.bdBadge}
-              </span>
             </span>
           </>
         }

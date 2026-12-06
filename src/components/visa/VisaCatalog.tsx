@@ -5,7 +5,7 @@ import { ArrowRight, CalendarDays, RefreshCw } from "lucide-react";
 import Link from "@/components/ui/Link";
 import { useI18n, fmt } from "@/i18n/client";
 import { purposeOf, visaPurposes, type VisaCategory, type VisaPurpose } from "@/content/visa-catalog";
-import { formatIdr, formatUsdApprox } from "@/lib/format";
+import { formatUsd } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
 export type CatalogItem = {
@@ -14,7 +14,6 @@ export type CatalogItem = {
   category: VisaCategory;
   standard: number;
   express?: number;
-  bdStandard: number;
 };
 
 type Tab = "all" | VisaPurpose;
@@ -31,9 +30,6 @@ export function VisaCatalog({ items }: { items: CatalogItem[] }) {
   const labels = t.apply.catalog;
   const filtered = tab === "all" ? items : items.filter((i) => purposeOf[i.id]?.includes(tab));
   const shown = tab === "all" && !expanded ? filtered.slice(0, INITIAL) : filtered;
-  // Foreign visitors see an approximate dollar amount; the Bangladesh price only in the Bengali site
-  const showUsd = locale !== "id";
-  const showBd = locale === "bn";
 
   return (
     <div>
@@ -76,11 +72,6 @@ export function VisaCatalog({ items }: { items: CatalogItem[] }) {
                 <span className="rounded-[4px] bg-navy px-2 py-1 text-xs font-bold tracking-wide text-ivory">
                   {item.code}
                 </span>
-                {showBd && (
-                  <span className="rounded-full bg-gold/15 px-2.5 py-1 text-xs font-semibold text-gold-ink">
-                    {labels.bdBadge}
-                  </span>
-                )}
               </div>
               <h3 className="mt-4 text-lg leading-snug font-semibold text-navy">{copy.name}</h3>
               <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-soft">{copy.short}</p>
@@ -110,20 +101,12 @@ export function VisaCatalog({ items }: { items: CatalogItem[] }) {
                         <span
                           className={cn("font-bold tabular-nums", i === 0 ? "text-xl text-navy" : "text-base text-navy/80")}
                         >
-                          {formatIdr(amount, locale)}
+                          {formatUsd(amount, locale)}
                         </span>
-                        {showUsd && (
-                          <span className="block text-xs text-stone tabular-nums">{formatUsdApprox(amount, locale)}</span>
-                        )}
                       </dd>
                     </div>
                   ))}
                 </dl>
-                {showBd && (
-                  <p className="mt-2 text-sm font-medium text-gold-ink">
-                    {labels.bdPrice}: {formatIdr(item.bdStandard, locale)}
-                  </p>
-                )}
                 <Link
                   href={`/visa-immigration/apply?visa=${item.id}`}
                   className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[3px] bg-navy px-5 text-[0.9375rem] font-semibold text-ivory transition-colors after:absolute after:inset-0 hover:bg-navy-soft"
@@ -147,7 +130,6 @@ export function VisaCatalog({ items }: { items: CatalogItem[] }) {
           </button>
         </div>
       )}
-      {showUsd && <p className="mt-6 text-sm text-stone">{labels.usdNote}</p>}
     </div>
   );
 }

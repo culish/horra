@@ -12,20 +12,15 @@ export const formatIdr = (n: number, locale: Locale) =>
 export const formatDate = (d: Date, locale: Locale) =>
   d.toLocaleDateString(htmlLang[locale], { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" });
 
-/**
- * Indicative rupiah-to-dollar rate for showing approximate US$ amounts to foreign visitors.
- * Payment is always in rupiah. Override with NEXT_PUBLIC_USD_IDR_RATE (IDR per 1 USD).
- * Default: about 18,400 (Bank Indonesia/market rate, early December 2026).
- */
-const usdRate = Number(process.env.NEXT_PUBLIC_USD_IDR_RATE) || 18_400;
-
-/** "≈ US$147" — rounded to whole dollars */
-export const formatUsdApprox = (idr: number, locale: Locale) =>
-  `≈ ${new Intl.NumberFormat(locale === "id" ? "id-ID" : htmlLang[locale], {
+/** US dollars in the visitor's language: "US$147", cents only when there are any */
+export const formatUsd = (n: number, locale: Locale) =>
+  new Intl.NumberFormat(locale === "id" ? "id-ID" : htmlLang[locale], {
     style: "currency",
     currency: "USD",
     currencyDisplay: "narrowSymbol",
-    maximumFractionDigits: 0,
-  }).format(Math.round(idr / usdRate))}`
-    .replace("$", "US$")
-    .replace("USUS$", "US$");
+    minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
+    maximumFractionDigits: 2,
+  })
+    .format(n)
+    .replace("US$", "$")
+    .replace("$", "US$");

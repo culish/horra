@@ -1,9 +1,9 @@
-import { ArrowRight, BadgePercent, CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 import Link from "@/components/ui/Link";
 import { pageMetadata } from "@/lib/metadata";
-import { formatIdr } from "@/lib/format";
+import { formatUsd } from "@/lib/format";
 import { sources } from "@/content/consulting";
-import { bangladeshPrice, visaCategories } from "@/content/visa-catalog";
+import { visaCategories } from "@/content/visa-catalog";
 import { getLocale, getT } from "@/i18n/server";
 import { PageHero, CTASection } from "@/components/sections/sections";
 import { FAQAccordion } from "@/components/sections/FAQAccordion";
@@ -24,8 +24,6 @@ export default async function VisaImmigrationPage() {
   const locale = await getLocale();
   const v = t.visa;
   const names = t.apply.visas;
-  // The Bangladesh discount is announced once in the banner; the price column only shows on the Bengali site
-  const showBd = locale === "bn";
 
   return (
     <>
@@ -43,10 +41,10 @@ export default async function VisaImmigrationPage() {
         </ButtonLink>
       </PageHero>
 
-      {/* Trust bar + Bangladesh offer */}
-      <section aria-label={v.bdTitle} className="border-b border-navy/10 bg-white">
-        <Container className="grid gap-6 py-8 lg:grid-cols-12 lg:items-center lg:gap-10">
-          <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:col-span-7">
+      {/* Trust bar */}
+      <div className="border-b border-navy/10 bg-white">
+        <Container className="py-8">
+          <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
             {v.trust.map((item) => (
               <li key={item} className="flex items-center gap-2.5 text-[0.9375rem] font-medium text-navy">
                 <CheckCircle2 aria-hidden className="size-5 shrink-0 text-forest" />
@@ -54,15 +52,8 @@ export default async function VisaImmigrationPage() {
               </li>
             ))}
           </ul>
-          <div className="flex gap-4 rounded-[8px] border border-gold/60 bg-gold/10 p-5 lg:col-span-5">
-            <BadgePercent aria-hidden className="mt-0.5 size-6 shrink-0 text-gold-ink" />
-            <div>
-              <p className="font-semibold text-navy">{v.bdTitle}</p>
-              <p className="mt-1 text-[0.9375rem] leading-relaxed text-ink-soft">{v.bdText}</p>
-            </div>
-          </div>
         </Container>
-      </section>
+      </div>
 
       {/* Catalogue */}
       <Section id="visas" labelledBy="visas-title">
@@ -71,7 +62,7 @@ export default async function VisaImmigrationPage() {
           <div className="mt-12">
             <WithPrices fallback={<div className="h-[40rem] animate-pulse rounded-[8px] bg-white" />}>
               {(catalog) => (
-                <VisaCatalog items={catalog.map((p) => ({ ...p, bdStandard: bangladeshPrice(p.standard) }))} />
+                <VisaCatalog items={catalog} />
               )}
             </WithPrices>
           </div>
@@ -125,11 +116,6 @@ export default async function VisaImmigrationPage() {
                   <th scope="col" className="px-4 py-3 text-right font-semibold">
                     {v.colExpress}
                   </th>
-                  {showBd && (
-                    <th scope="col" className="px-4 py-3 text-right font-semibold text-gold-ink">
-                      {v.colBd}
-                    </th>
-                  )}
                 </tr>
               </thead>
               <WithPrices>
@@ -138,7 +124,7 @@ export default async function VisaImmigrationPage() {
                     <tbody key={cat} className="divide-y divide-navy/8">
                       <tr className="bg-ivory">
                         <th
-                          colSpan={showBd ? 4 : 3}
+                          colSpan={3}
                           scope="colgroup"
                           className="px-4 py-2 text-sm font-semibold text-stone"
                         >
@@ -154,16 +140,10 @@ export default async function VisaImmigrationPage() {
                                 {names[p.id as keyof typeof names].name}
                               </Link>
                             </th>
-                            <td className="px-4 py-3 text-right tabular-nums">{formatIdr(p.standard, locale)}</td>
+                            <td className="px-4 py-3 text-right tabular-nums">{formatUsd(p.standard, locale)}</td>
                             <td className="px-4 py-3 text-right tabular-nums">
-                              {p.express ? formatIdr(p.express, locale) : "—"}
+                              {p.express ? formatUsd(p.express, locale) : "—"}
                             </td>
-                            {showBd && (
-                              <td className="px-4 py-3 text-right font-semibold text-gold-ink tabular-nums">
-                                {formatIdr(bangladeshPrice(p.standard), locale)}
-                                {p.express ? ` – ${formatIdr(bangladeshPrice(p.express), locale)}` : ""}
-                              </td>
-                            )}
                           </tr>
                         ))}
                     </tbody>

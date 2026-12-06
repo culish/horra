@@ -1,7 +1,7 @@
 import NextLink from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { formatIdr } from "@/lib/format";
+import { formatIdr, formatUsd } from "@/lib/format";
 import { inquiryStatuses, orderStatuses, PAGE_SIZE } from "@/lib/admin/data";
 
 export function PageTitle({ title, lead, actions }: { title: string; lead?: string; actions?: ReactNode }) {
@@ -57,6 +57,7 @@ export function InquiryStatus({ status }: { status: string }) {
 }
 
 export const idr = (n: number) => formatIdr(Number(n), "id");
+export const usd = (n: number) => formatUsd(Number(n), "id");
 
 export function Pagination({
   base,
