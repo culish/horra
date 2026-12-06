@@ -11,15 +11,36 @@ import { getT } from "@/i18n/server";
 
 // Unsplash License photos (free for commercial use). The ?w=2400&q=70 query must match next.config remotePatterns.
 const heroImages = {
+  home: "photo-1724258391590-6cfdc2d783b4", // Raja Ampat islands, SnapSaga
   city: "photo-1750611395240-41fcfe673a83", // Jakarta skyline, Iqro Rinaldi
   consulting: "photo-1758518731457-5ef826b75b3b", // business meeting, Vitaly Gariev
   setup: "photo-1758518731462-d091b0b4ed0d", // contract signing, Vitaly Gariev
   visa: "photo-1581553673739-c4906b5d0de8", // stamped passport, Henry Thong
-  trading: "photo-1635851801927-44c4d1c555af", // container ship, Eilis Garvey
+  trading: "photo-1494412552100-42e4e7a74ec6", // colourful container yard, CHUTTERSNAP
   coal: "photo-1523848309072-c199db53f137", // coal mine, South Kalimantan, Dominik Vanyi
-  travel: "photo-1761521998544-272ad6456514", // Balinese temple, Nicole Arango Lang
+  travel: "photo-1555400038-63f5ba517a47", // Tegallalang rice terraces, Bali, Niklas Weiss
 };
 export type HeroImage = keyof typeof heroImages;
+
+/** Full-bleed photo with a dark fade behind the text only, so the colours stay visible */
+export function HeroBackground({ image }: { image: HeroImage }) {
+  return (
+    <>
+      <Image
+        src={`https://images.unsplash.com/${heroImages[image]}?w=2400&q=70`}
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover"
+      />
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-black/50 md:bg-transparent md:bg-gradient-to-r md:from-black/75 md:via-black/35 md:to-transparent"
+      />
+    </>
+  );
+}
 
 export function PageHero({
   crumbs,
@@ -45,18 +66,7 @@ export function PageHero({
 }) {
   return (
     <section aria-labelledby="page-title" data-surface="dark" className="relative overflow-hidden bg-navy text-ivory">
-      <Image
-        src={`https://images.unsplash.com/${heroImages[image]}?w=2400&q=70`}
-        alt=""
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover"
-      />
-      <div
-        aria-hidden
-        className="absolute inset-0 bg-gradient-to-r from-navy-deep/95 via-navy/80 to-navy/65 md:to-navy/40"
-      />
+      <HeroBackground image={image} />
       <Container className="relative pt-10 pb-16 md:pt-14 md:pb-24">
         <Breadcrumbs items={crumbs} />
         <div className="mt-10 max-w-[46rem] md:mt-16">
