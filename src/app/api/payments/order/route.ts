@@ -13,11 +13,12 @@ import {
   type ServiceInput,
 } from "@/lib/payments/orders";
 import { recordOrder } from "@/lib/records";
+import { getVisaCatalog } from "@/lib/prices";
 
 /**
  * Starts a Midtrans Snap checkout for an online order.
  *
- *  kind "visa":    { visa, tier, applicant }  → amount from the visa catalogue (+5% Bangladesh discount)
+ *  kind "visa":    { visa, tier, applicant }  → amount from the visa catalogue as set in /admin/prices (+5% Bangladesh discount)
  *  kind "service": { service, amount, … }     → the amount on the customer's quotation
  *
  * The full order (including passport details for visas) is forwarded to INQUIRY_WEBHOOK_URL so the
@@ -70,7 +71,7 @@ export async function POST(request: Request) {
   const finishUrl = new URL(`/${language}/pay/finish`, siteConfig.url).toString();
 
   if (body.kind === "visa") {
-    const resolved = resolveVisa(body.visa, body.tier);
+    const resolved = resolveVisa(body.visa, body.tier, await getVisaCatalog());
     if (!resolved) return json({ ok: false, reason: "validation", errors: { visa: "required" } }, 400);
     const checked = validateApplicant((body.applicant ?? {}) as ApplicantInput, jakartaToday());
     if (!checked.ok) return json({ ok: false, reason: "validation", errors: checked.errors }, 400);

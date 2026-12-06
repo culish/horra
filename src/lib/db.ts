@@ -101,6 +101,13 @@ const SCHEMA = [
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX (entity, entity_id)
   ) DEFAULT CHARSET=utf8mb4`,
+  `CREATE TABLE IF NOT EXISTS visa_prices (
+    id VARCHAR(40) PRIMARY KEY,
+    standard BIGINT NOT NULL,
+    express BIGINT NULL,
+    updated_by INT UNSIGNED NULL,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  ) DEFAULT CHARSET=utf8mb4`,
 ];
 
 function ensureSchema() {

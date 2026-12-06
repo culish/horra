@@ -5,7 +5,9 @@
  * November 2026. Where that list shows a range, `standard` is the lower and `express` the higher
  * price. Names and descriptions live in the dictionaries (apply.visas.<id>).
  *
- * The server always recalculates the amount from this file — the browser never sets a price.
+ * These are the defaults: staff can change every price in /admin/prices (stored in the visa_prices
+ * table, read with getVisaCatalog in src/lib/prices.ts). The server always recalculates the amount
+ * from that catalogue — the browser never sets a price.
  */
 
 export type VisaCategory = "B" | "C" | "D" | "E";
@@ -69,7 +71,7 @@ export const purposeOf: Record<string, VisaPurpose[]> = {
   "kitas-ext": ["extend"],
 };
 
-export const getVisa = (id: unknown) => visaCatalog.find((v) => v.id === id);
+export const getVisa = (id: unknown, catalog = visaCatalog) => catalog.find((v) => v.id === id);
 
 /** Special discount for citizens of Bangladesh (ISO 3166-1 alpha-2: BD). */
 export const BANGLADESH = "BD";
@@ -87,4 +89,4 @@ export function quote(visa: VisaProduct, tier: VisaTier, nationality?: string) {
 
 export const bangladeshPrice = (amount: number) => amount - Math.round(amount * BANGLADESH_DISCOUNT);
 
-export const lowestPrice = Math.min(...visaCatalog.map((v) => v.standard));
+export const lowestPrice = (catalog: VisaProduct[]) => Math.min(...catalog.map((v) => v.standard));
