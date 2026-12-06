@@ -24,6 +24,7 @@ export default async function VisaApplyPage() {
   return (
     <>
       <PageHero
+        image="visa"
         crumbs={[
           { label: t.common.home, href: "/" },
           { label: t.nav.groups.visa, href: "/visa-immigration" },

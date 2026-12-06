@@ -31,13 +31,14 @@ export default async function VisaImmigrationPage() {
     <>
       <PageHero
         division="consulting"
+        image="visa"
         label={t.nav.groups.visa}
         crumbs={[{ label: t.common.home, href: "/" }, { label: t.nav.groups.visa }]}
         title={v.title}
         lead={v.lead}
       >
-        <ButtonLink href="/visa-immigration/apply">{v.applyNow}</ButtonLink>
-        <ButtonLink href="#visas" variant="outline">
+        <ButtonLink href="/visa-immigration/apply" variant="accent">{v.applyNow}</ButtonLink>
+        <ButtonLink href="#visas" variant="outline-light">
           {v.seePrices}
         </ButtonLink>
       </PageHero>

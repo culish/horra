@@ -26,6 +26,7 @@ export default async function InvestorKitasPage() {
     <>
       <PageHero
         division="consulting"
+        image="visa"
         label={k.label}
         crumbs={[
           { label: t.common.home, href: "/" },
@@ -35,8 +36,8 @@ export default async function InvestorKitasPage() {
         title={k.title}
         lead={k.lead}
       >
-        <ButtonLink href="#inquiry">{t.common.requestConsultation}</ButtonLink>
-        <ButtonLink href="/business-setup" variant="outline">
+        <ButtonLink href="#inquiry" variant="accent">{t.common.requestConsultation}</ButtonLink>
+        <ButtonLink href="/business-setup" variant="outline-light">
           {k.setupButton}
         </ButtonLink>
       </PageHero>

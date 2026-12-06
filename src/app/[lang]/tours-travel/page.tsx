@@ -35,8 +35,8 @@ export default async function ToursTravelPage() {
         title={tr.title}
         lead={tr.lead}
       >
-        <ButtonLink href="#inquiry">{tr.plan}</ButtonLink>
-        <ButtonLink href="#services" variant="outline">
+        <ButtonLink href="#inquiry" variant="accent">{tr.plan}</ButtonLink>
+        <ButtonLink href="#services" variant="outline-light">
           {tr.ourServices}
         </ButtonLink>
       </PageHero>

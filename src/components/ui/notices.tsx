@@ -4,7 +4,7 @@ import { ChevronRight, ExternalLink, Info, ClipboardList } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { getT } from "@/i18n/server";
 
-/* ------------------------------------------------------------------ Breadcrumbs */
+/* ------------------------------------------------------------------ Breadcrumbs (on the dark PageHero only) */
 
 export type Crumb = { label: string; href?: string };
 
@@ -12,21 +12,21 @@ export async function Breadcrumbs({ items, className }: { items: Crumb[]; classN
   const t = await getT();
   return (
     <nav aria-label={t.common.breadcrumb} className={className}>
-      <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-stone">
+      <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-mist">
         {items.map((item, i) => {
           const last = i === items.length - 1;
           return (
             <li key={item.label} className="flex items-center gap-1.5">
               {item.href && !last ? (
-                <Link href={item.href} className="underline-offset-4 hover:text-navy hover:underline">
+                <Link href={item.href} className="underline-offset-4 hover:text-ivory hover:underline">
                   {item.label}
                 </Link>
               ) : (
-                <span aria-current={last ? "page" : undefined} className={last ? "text-ink-soft" : undefined}>
+                <span aria-current={last ? "page" : undefined} className={last ? "text-ivory" : undefined}>
                   {item.label}
                 </span>
               )}
-              {!last && <ChevronRight aria-hidden className="size-3.5 text-stone/70" />}
+              {!last && <ChevronRight aria-hidden className="size-3.5 text-mist/70" />}
             </li>
           );
         })}
@@ -140,7 +140,7 @@ export async function OfficialSources({
             >
               <span>
                 <span className="block font-medium text-navy underline-offset-4 group-hover:underline">{s.label}</span>
-                <span className="block text-sm text-stone">{s.note}</span>
+                <span className="block text-sm text-mist">{s.note}</span>
               </span>
               <ExternalLink aria-hidden className="size-4 shrink-0 text-stone" />
               <span className="sr-only">{t.common.opensNewTab}</span>

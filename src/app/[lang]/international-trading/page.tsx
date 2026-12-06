@@ -28,8 +28,8 @@ export default async function InternationalTradingPage() {
         title={tr.title}
         lead={tr.lead}
       >
-        <ButtonLink href="#categories">{tr.browse}</ButtonLink>
-        <ButtonLink href="#inquiry" variant="outline">
+        <ButtonLink href="#categories" variant="accent">{tr.browse}</ButtonLink>
+        <ButtonLink href="#inquiry" variant="outline-light">
           {tr.sendInquiry}
         </ButtonLink>
       </PageHero>
