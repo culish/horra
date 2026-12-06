@@ -29,8 +29,8 @@ export const roleLabels: Record<Role, string> = {
 };
 
 export const roleDescriptions: Record<Role, string> = {
-  admin: "Semua fitur, termasuk kelola user.",
-  staff: "Lihat pembayaran dan inquiry, buat link pembayaran, input data dan catatan.",
+  admin: "Semua fitur, termasuk kelola user dan hapus data.",
+  staff: "Lihat dan ubah pembayaran dan inquiry, buat link pembayaran, unggah dokumen dan catatan.",
   viewer: "Hanya bisa melihat pembayaran dan inquiry.",
 };
 
@@ -38,6 +38,7 @@ export const roleDescriptions: Record<Role, string> = {
 const permissions = {
   view: ["admin", "staff", "viewer"],
   edit: ["admin", "staff"],
+  delete: ["admin"],
   manageUsers: ["admin"],
 } as const satisfies Record<string, readonly Role[]>;
 export type Permission = keyof typeof permissions;

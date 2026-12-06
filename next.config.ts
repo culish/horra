@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Staff upload documents (max 5 MB, src/lib/files.ts) through a server action.
+  experimental: { serverActions: { bodySizeLimit: "6mb" } },
   images: { remotePatterns: [new URL("https://images.unsplash.com/photo-*?w=2400&q=70")] },
   async redirects() {
     return [

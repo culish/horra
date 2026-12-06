@@ -13,11 +13,15 @@ import {
   type ServiceInput,
 } from "@/lib/payments/orders";
 import { recordOrder } from "@/lib/records";
+import { isFileId, linkFiles } from "@/lib/files";
+
+/** Uploaded through /api/uploads in step 3 of the visa form; these two are required. */
+const REQUIRED_DOCS = ["passport", "photo"];
 
 /**
  * Starts a Midtrans Snap checkout for an online order.
  *
- *  kind "visa":    { visa, tier, applicant }  → amount from the visa catalogue (+5% Bangladesh discount)
+ *  kind "visa":    { visa, tier, applicant, documents: { passport: fileId, … } }  → amount from the visa catalogue (+5% Bangladesh discount)
  *  kind "service": { service, amount, … }     → the amount on the customer's quotation
  *
  * The full order (including passport details for visas) is forwarded to INQUIRY_WEBHOOK_URL so the
@@ -74,6 +78,13 @@ export async function POST(request: Request) {
     if (!resolved) return json({ ok: false, reason: "validation", errors: { visa: "required" } }, 400);
     const checked = validateApplicant((body.applicant ?? {}) as ApplicantInput, jakartaToday());
     if (!checked.ok) return json({ ok: false, reason: "validation", errors: checked.errors }, 400);
+    const documents = Object.fromEntries(
+      Object.entries((body.documents ?? {}) as Record<string, unknown>).filter(
+        (e): e is [string, string] => /^[a-z]{1,20}$/.test(e[0]) && isFileId(e[1]),
+      ),
+    );
+    if (REQUIRED_DOCS.some((k) => !documents[k]))
+      return json({ ok: false, reason: "validation", errors: { documents: "required" } }, 400);
 
     const { visa, tier } = resolved;
     const a = checked.applicant;
@@ -91,6 +102,7 @@ export async function POST(request: Request) {
       price: { base: price.base, discount: price.discount, total: price.total, currency: "IDR" },
       discountNote: price.discount ? "Bangladesh special discount 5%" : null,
       applicant: a,
+      documents: Object.keys(documents),
       submittedAt: new Date().toISOString(),
     });
     await recordOrder({
@@ -108,6 +120,9 @@ export async function POST(request: Request) {
         applicant: a,
       },
     });
+    await linkFiles("order", orderId, documents).catch((e) =>
+      console.error(`[orders] ${orderId}: documents not linked:`, (e as Error).message),
+    );
 
     try {
       const snap = await createSnapTransaction({

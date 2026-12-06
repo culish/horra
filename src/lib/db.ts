@@ -1,7 +1,7 @@
 import mysql, { type Pool, type ResultSetHeader, type RowDataPacket } from "mysql2/promise";
 
 /**
- * MySQL connection for the staff area (users, payments, inquiries, notes).
+ * MySQL connection for the staff area (users, payments, inquiries, notes, uploaded files).
  *
  * Configure with DATABASE_URL (mysql://user:pass@host:3306/name) or DB_HOST / DB_PORT / DB_USER /
  * DB_PASSWORD / DB_NAME. Without them the public site works exactly as before and /admin explains
@@ -100,6 +100,20 @@ const SCHEMA = [
     body TEXT NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX (entity, entity_id)
+  ) DEFAULT CHARSET=utf8mb4`,
+  // Uploaded documents live in the database: private by default and they survive redeploys.
+  `CREATE TABLE IF NOT EXISTS files (
+    id CHAR(32) PRIMARY KEY,
+    entity VARCHAR(20) NULL,
+    entity_id VARCHAR(64) NULL,
+    label VARCHAR(40) NULL,
+    name VARCHAR(190) NOT NULL,
+    mime VARCHAR(60) NOT NULL,
+    size INT UNSIGNED NOT NULL,
+    data MEDIUMBLOB NOT NULL,
+    created_by INT UNSIGNED NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX (entity, entity_id), INDEX (created_at)
   ) DEFAULT CHARSET=utf8mb4`,
 ];
 

@@ -12,7 +12,8 @@ type Action = (state: FormState, form: FormData) => Promise<FormState>;
 export type FieldSpec = {
   name: string;
   label: string;
-  type?: "text" | "email" | "password" | "tel" | "number" | "textarea" | "select" | "checkbox" | "hidden";
+  type?: "text" | "email" | "password" | "tel" | "number" | "textarea" | "select" | "checkbox" | "hidden" | "file";
+  accept?: string;
   required?: boolean;
   hint?: string;
   placeholder?: string;
@@ -65,7 +66,12 @@ function Field({ f, error }: { f: FieldSpec; error?: string }) {
             ))}
           </select>
         ) : (
-          <input {...common} type={f.type ?? "text"} className={inputClass} />
+          <input
+            {...common}
+            type={f.type ?? "text"}
+            accept={f.accept}
+            className={f.type === "file" ? "block w-full py-2 text-sm" : inputClass}
+          />
         )}
       </div>
       {f.hint && (
@@ -139,6 +145,30 @@ export function ActionForm({
         {submit}
       </button>
       {children?.(state)}
+    </form>
+  );
+}
+
+/** A button that runs a server action after the staff member confirms (e.g. delete). */
+export function ConfirmButton({
+  action,
+  fields,
+  label,
+  confirm,
+}: {
+  action: (form: FormData) => Promise<void>;
+  fields: Record<string, string>;
+  label: string;
+  confirm: string;
+}) {
+  return (
+    <form action={action} onSubmit={(e) => window.confirm(confirm) || e.preventDefault()}>
+      {Object.entries(fields).map(([k, v]) => (
+        <input key={k} type="hidden" name={k} value={v} />
+      ))}
+      <button type="submit" className="text-sm font-semibold text-[#B42318] hover:underline">
+        {label}
+      </button>
     </form>
   );
 }

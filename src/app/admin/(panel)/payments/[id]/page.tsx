@@ -5,9 +5,11 @@ import { connection } from "next/server";
 import type { Metadata } from "next";
 import { DbMissing } from "@/components/admin/Gate";
 import { Card, DL, Loading, OrderStatus, PageTitle, idr } from "@/components/admin/ui";
-import { ActionForm } from "@/components/admin/forms";
+import { ActionForm, ConfirmButton } from "@/components/admin/forms";
+import { Documents } from "@/components/admin/Documents";
 import { Notes } from "@/components/admin/Notes";
 import { updateManualStatus } from "../../../actions";
+import { deleteOrder, updateOrder } from "../../../record-actions";
 import { can, requireUser } from "@/lib/admin/auth";
 import { formatDateTime, getOrder, manualStatuses, orderKinds, orderStatuses } from "@/lib/admin/data";
 import { dbProblem } from "@/lib/db";
@@ -126,6 +128,52 @@ async function Content({ params }: { params: PageProps<"/admin/payments/[id]">["
               />
             </Card>
           )}
+          {canEdit && (
+            <Card title="Ubah data">
+              <ActionForm
+                action={updateOrder}
+                submit="Simpan perubahan"
+                fields={[
+                  { name: "orderId", label: "", type: "hidden", defaultValue: order.order_id },
+                  {
+                    name: "customerName",
+                    label: "Nama pelanggan",
+                    defaultValue: order.customer_name ?? "",
+                    half: true,
+                  },
+                  {
+                    name: "customerEmail",
+                    label: "Email",
+                    type: "email",
+                    defaultValue: order.customer_email ?? "",
+                    half: true,
+                  },
+                  {
+                    name: "customerPhone",
+                    label: "Telepon",
+                    type: "tel",
+                    defaultValue: order.customer_phone ?? "",
+                    half: true,
+                  },
+                  { name: "reference", label: "Referensi / invoice", defaultValue: order.reference ?? "", half: true },
+                  { name: "description", label: "Keterangan", defaultValue: order.description ?? "" },
+                  ...(order.kind === "manual"
+                    ? [{ name: "amount", label: "Jumlah (Rp)", defaultValue: String(order.amount), half: true }]
+                    : []),
+                  ...Object.entries(applicant ?? {}).map(([k, v]) => ({
+                    name: `a_${k}`,
+                    label: labels[k] ?? k,
+                    type: k === "notes" ? ("textarea" as const) : ("text" as const),
+                    defaultValue: v == null ? "" : String(v),
+                    half: k !== "notes",
+                  })),
+                ]}
+              />
+              {order.kind !== "manual" && (
+                <p className="mt-3 text-sm text-stone">Jumlah dan status pembayaran online mengikuti Midtrans.</p>
+              )}
+            </Card>
+          )}
           {extra.length > 0 && (
             <Card title="Data lain">
               <DL
@@ -156,7 +204,16 @@ async function Content({ params }: { params: PageProps<"/admin/payments/[id]">["
               />
             </Card>
           )}
+          <Documents entity="order" id={order.order_id} canEdit={canEdit} />
           <Notes entity="order" id={order.order_id} canEdit={canEdit} />
+          {can(user.role, "delete") && (
+            <ConfirmButton
+              action={deleteOrder}
+              fields={{ orderId: order.order_id }}
+              label="Hapus transaksi ini"
+              confirm="Hapus transaksi ini beserta catatan dan dokumennya? Tidak bisa dibatalkan."
+            />
+          )}
         </div>
       </div>
     </>

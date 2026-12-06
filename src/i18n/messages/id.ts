@@ -351,7 +351,7 @@ export const id: Messages = {
       { title: "Pilih visa", text: "Bandingkan jenis visa, lama tinggal, dan harga, lalu pilih proses standar atau ekspres." },
       { title: "Isi formulir", text: "Masukkan data paspor pemohon, tanggal perjalanan, dan informasi kontak." },
       { title: "Bayar online", text: "Bayar dengan aman melalui transfer bank, QRIS, dompet digital, atau kartu lewat Midtrans." },
-      { title: "Kirim dokumen", text: "Tim kami menghubungi Anda lewat WhatsApp atau email untuk menerima dokumen dengan aman." },
+      { title: "Pemeriksaan dokumen", text: "Tim kami memeriksa dokumen yang Anda unggah dan menghubungi Anda lewat WhatsApp atau email jika ada yang kurang." },
       { title: "Terima visa", text: "Jika otoritas menyetujui pengajuan, Anda menerima e-visa melalui email." },
     ],
     stepsNote: "Persetujuan dan lama proses ditentukan oleh otoritas imigrasi Indonesia, bukan oleh Horra Prime Group.",
@@ -439,9 +439,17 @@ export const id: Messages = {
     genders: { male: "Laki-laki", female: "Perempuan" },
     locations: { outside: "Di luar Indonesia", inside: "Sudah di Indonesia" },
     selectCountry: "Pilih negara",
-    documentsTitle: "Dokumen yang akan dibutuhkan",
-    documentsHint:
-      "Jangan unggah apa pun sekarang. Setelah pembayaran, tim kami menghubungi Anda lewat WhatsApp atau email dan menjelaskan cara mengirimnya dengan aman.",
+    documentsTitle: "Unggah dokumen Anda",
+    documentsHint: "Unggah hasil pindai atau foto yang jelas untuk setiap dokumen. Hanya tim kami yang bisa melihatnya.",
+    upload: {
+      hint: "PDF, JPG, PNG, atau WebP, maksimal 5 MB per file. Halaman paspor dan pas foto wajib diunggah.",
+      uploading: "Mengunggah…",
+      remove: "Hapus",
+      missing: "Silakan unggah dokumen ini.",
+      tooBig: "Ukuran file lebih dari 5 MB.",
+      badType: "Gunakan file PDF, JPG, PNG, atau WebP.",
+      failed: "Gagal mengunggah. Silakan coba lagi.",
+    },
     documents: {
       passport: "Halaman biodata paspor (berlaku minimal 6 bulan)",
       photo: "Pas foto terbaru dengan latar polos",
@@ -472,7 +480,7 @@ export const id: Messages = {
     sandbox: "Mode sandbox: hanya pembayaran uji coba, tidak ada uang sungguhan yang berpindah.",
     successTitle: "Pembayaran diterima — terima kasih!",
     successText:
-      "Pesanan {order} sudah dibayar. Tim kami akan menghubungi Anda lewat WhatsApp atau email dalam satu hari kerja untuk menerima dokumen Anda.",
+      "Pesanan {order} sudah dibayar. Tim kami akan menghubungi Anda lewat WhatsApp atau email dalam satu hari kerja mengenai langkah selanjutnya.",
     pendingTitle: "Menunggu pembayaran Anda",
     pendingText:
       "Ikuti instruksi pembayaran yang ditampilkan (mis. nomor virtual account atau kode QR). Pesanan {order} terkonfirmasi otomatis setelah pembayaran masuk.",

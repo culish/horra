@@ -361,7 +361,7 @@ export const en = {
       { title: "Choose your visa", text: "Compare visa types, stay length and price, then pick standard or express processing." },
       { title: "Fill in the form", text: "Enter the applicant's passport details, travel dates and contact information." },
       { title: "Pay online", text: "Pay securely with bank transfer, QRIS, e-wallet or card through Midtrans." },
-      { title: "Send your documents", text: "Our team contacts you by WhatsApp or email to collect the documents securely." },
+      { title: "Document check", text: "Our team checks the documents you uploaded and contacts you by WhatsApp or email if anything is missing." },
       { title: "Receive your visa", text: "If the authorities approve the application, you receive the e-visa by email." },
     ],
     stepsNote:
@@ -450,9 +450,17 @@ export const en = {
     genders: { male: "Male", female: "Female" },
     locations: { outside: "Outside Indonesia", inside: "Already in Indonesia" },
     selectCountry: "Select a country",
-    documentsTitle: "Documents you will need",
-    documentsHint:
-      "Do not upload anything now. After payment our team contacts you by WhatsApp or email and explains how to send these securely.",
+    documentsTitle: "Upload your documents",
+    documentsHint: "Upload a clear scan or photo of each document. Only our team can see them.",
+    upload: {
+      hint: "PDF, JPG, PNG or WebP, up to 5 MB per file. The passport page and photo are required.",
+      uploading: "Uploading…",
+      remove: "Remove",
+      missing: "Please upload this document.",
+      tooBig: "The file is larger than 5 MB.",
+      badType: "Use a PDF, JPG, PNG or WebP file.",
+      failed: "Upload failed. Please try again.",
+    },
     documents: {
       passport: "Passport bio page (valid for at least 6 months)",
       photo: "Recent passport-style photo with a plain background",
@@ -483,7 +491,7 @@ export const en = {
     sandbox: "Sandbox mode: test payments only, no real money is moved.",
     successTitle: "Payment received — thank you!",
     successText:
-      "Your order {order} is paid. Our team will contact you by WhatsApp or email within one working day to collect your documents.",
+      "Your order {order} is paid. Our team will contact you by WhatsApp or email within one working day about the next steps.",
     pendingTitle: "Waiting for your payment",
     pendingText:
       "Follow the payment instructions shown (e.g. the virtual account number or QR code). Order {order} is confirmed automatically once the payment arrives.",
