@@ -81,10 +81,10 @@ All variables are optional; see [`.env.example`](./.env.example).
 | Variable                          | Purpose                                                                                  |
 | --------------------------------- | ---------------------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_SITE_URL`            | Production URL for canonical/OG/sitemap. Defaults to `http://localhost:3000`.            |
-| `NEXT_PUBLIC_CONTACT_EMAIL`       | Official email — becomes a `mailto:` link                                                |
-| `NEXT_PUBLIC_CONTACT_PHONE`       | Official phone — becomes a `tel:` link                                                   |
+| `NEXT_PUBLIC_CONTACT_EMAIL`       | Official email — becomes a `mailto:` link (default: hasan@horra-group.com)                |
+| `NEXT_PUBLIC_CONTACT_PHONE`       | Official phone — becomes a `tel:` link (default: +62 812 9232 2233)                      |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER`     | Digits in international format (e.g. `62812…`) — enables WhatsApp links and button     |
-| `NEXT_PUBLIC_OFFICE_ADDRESS`      | Office address (text only)                                                               |
+| `NEXT_PUBLIC_OFFICE_ADDRESS`      | Office address, text only (default: Jl. Pesona Cinere Residence, Blok F No. 7)           |
 | `NEXT_PUBLIC_OFFICE_HOURS`        | Opening hours (text only)                                                                |
 | `NEXT_PUBLIC_SOCIAL_*`            | `LINKEDIN`, `INSTAGRAM`, `FACEBOOK`, `YOUTUBE` — only filled-in profiles are shown        |
 | `INQUIRY_WEBHOOK_URL`             | **Server only.** Where inquiries are delivered (see below)                               |
