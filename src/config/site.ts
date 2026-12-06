@@ -1,9 +1,10 @@
 /**
  * Site-wide configuration.
  *
- * Contact details and social links are read from environment variables so that no unverified
- * detail is ever hard-coded. When a value is missing, the UI shows a clearly labelled
- * "to be confirmed" placeholder and never renders a working link. See README.md → Environment.
+ * Contact details and social links are read from environment variables. The confirmed email,
+ * phone and office address below are used when their variable is not set; any other missing
+ * value shows a clearly labelled "to be confirmed" placeholder and never a working link.
+ * See README.md → Environment.
  */
 
 const value = (v: string | undefined) => {
@@ -18,10 +19,10 @@ export const siteConfig = {
   name: "Horra Prime Group",
   url: value(process.env.NEXT_PUBLIC_SITE_URL) ?? "http://localhost:3000",
   contact: {
-    email: value(process.env.NEXT_PUBLIC_CONTACT_EMAIL),
-    phone: value(process.env.NEXT_PUBLIC_CONTACT_PHONE),
+    email: value(process.env.NEXT_PUBLIC_CONTACT_EMAIL) ?? "hasan@horra-group.com",
+    phone: value(process.env.NEXT_PUBLIC_CONTACT_PHONE) ?? "+62 812 9232 2233",
     whatsapp: whatsappDigits && whatsappDigits.length >= 8 ? whatsappDigits : undefined,
-    address: value(process.env.NEXT_PUBLIC_OFFICE_ADDRESS),
+    address: value(process.env.NEXT_PUBLIC_OFFICE_ADDRESS) ?? "Jl. Pesona Cinere Residence, Blok F No. 7",
     hours: value(process.env.NEXT_PUBLIC_OFFICE_HOURS),
   },
   social: [
