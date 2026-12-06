@@ -7,8 +7,8 @@ Everything below is either missing from the company profile or needs professiona
 | Item | Where it appears | How to supply |
 | --- | --- | --- |
 | Brand guidelines and share image | Share image (logos are now in `src/assets/logo/`) | Replace `src/app/opengraph-image.png` |
-| Official WhatsApp number | Contact page, footer, WhatsApp button | `NEXT_PUBLIC_WHATSAPP_NUMBER` |
-| Operating hours | Contact page, footer | `NEXT_PUBLIC_OFFICE_HOURS` |
+| Official WhatsApp number | Contact page, footer, floating WhatsApp button | `NEXT_PUBLIC_WHATSAPP_NUMBER` — until set, the confirmed phone number +62 812 9232 2233 is used. Confirm it is on WhatsApp. |
+| Operating hours | Contact page, footer (hidden until set) | `NEXT_PUBLIC_OFFICE_HOURS` |
 | Social media profiles | Footer | `NEXT_PUBLIC_SOCIAL_*` |
 | Production domain | Canonical URLs, sitemap, share links | `NEXT_PUBLIC_SITE_URL` |
 | Company story / history | About → "Our story" (pending block) | `src/app/about/page.tsx` |
@@ -43,7 +43,7 @@ The visa pages reproduce how the company profile describes its services. They ar
 ## 5. International Trading
 
 - [ ] Product lists for **Coconut Products, Petrochemical Products, Coal & Minerals, Seafood & Marine Products, Minerals** — the profile names these categories without products, so their pages show "range confirmed on request".
-- [ ] Whether "Coal & Minerals" and "Minerals" should remain separate categories (both appear in the profile).
+- [x] "Coal & Minerals" and "Minerals" merged into one category (Dec 2026 UX review); /minerals redirects. Split again if the company prefers.
 - [ ] Whether to publish specifications, grades, origins, certifications, packaging, Incoterms or MOQs for any product (none are stated now).
 - [ ] Category introductions in `src/content/trading.ts` (general statements only).
 
@@ -65,13 +65,19 @@ These come from the brief and are phrased cautiously; confirm the company is com
 ## 8. Legal pages — require professional review
 
 - [ ] **Privacy Policy** (`/privacy-policy`): review against Indonesia's Personal Data Protection Law (UU No. 27/2022); complete service providers, cross-border transfers, retention period, privacy contact, "last updated" date.
-- [ ] **Terms of Use** (`/terms`): governing law and jurisdiction, "last updated" date.
+- [ ] **Terms of Use** (`/terms`): now states Indonesian law as governing law and a general refund/cancellation line — confirm with legal; add "last updated" date.
 - [ ] Remove the "Draft — pending legal review" notices once approved.
 - [ ] If analytics or cookies are added later, update the privacy policy first.
 
 ## 9. Not included until real material exists
 
 Testimonials, client logos, case studies, awards, certifications, statistics and years in business — the brief prohibits inventing them. Add them only when real, approved material is available.
+
+## Online visa portal
+
+- [ ] Typical processing time (working days) for standard and express, per visa — the form currently says only "regular" vs "prioritised".
+- [ ] Indicative USD rate for the approximate US$ prices shown to foreign visitors: `NEXT_PUBLIC_USD_IDR_RATE` (default 18,400, Dec 2026).
+- [ ] Promised response time for inquiries (e.g. "within 1 working day") once the team agrees.
 
 ## Online payments (Midtrans)
 

@@ -12,7 +12,12 @@ const value = (v: string | undefined) => {
   return trimmed ? trimmed : undefined;
 };
 
-const whatsappDigits = value(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER)?.replace(/[^\d]/g, "");
+// WhatsApp defaults to the confirmed phone number (an Indonesian mobile) until a separate number is set.
+const whatsappDigits = (
+  value(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER) ??
+  value(process.env.NEXT_PUBLIC_CONTACT_PHONE) ??
+  "+62 812 9232 2233"
+).replace(/[^\d]/g, "");
 
 export const siteConfig = {
   legalName: "PT. Horra Prime Group",

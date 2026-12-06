@@ -127,3 +127,30 @@ export async function ProductCategoryCard({ category }: { category: TradingCateg
     </article>
   );
 }
+
+/* ------------------------------------------------------------------ OtherCategoriesCard */
+
+/** One card for every category that has no published product list yet. */
+export async function OtherCategoriesCard({ categories }: { categories: TradingCategory[] }) {
+  const t = await getT();
+  if (!categories.length) return null;
+  return (
+    <article className="flex flex-col rounded-[6px] border border-dashed border-navy/25 bg-white/60 p-6">
+      <h3 className="text-lg font-semibold tracking-[-0.01em] text-navy">{t.trading.otherTitle}</h3>
+      <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-soft">{t.trading.otherText}</p>
+      <ul className="mt-4 space-y-1">
+        {categories.map((c) => (
+          <li key={c.slug}>
+            <Link
+              href={`/international-trading/${c.slug}`}
+              className="group inline-flex min-h-9 items-center gap-2 font-medium text-forest underline-offset-4 hover:underline"
+            >
+              {t.trading.categories[c.slug].name}
+              <ArrowRight aria-hidden className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </article>
+  );
+}

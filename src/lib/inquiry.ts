@@ -9,6 +9,20 @@ import { en } from "@/i18n/messages/en";
 import { fmt } from "@/lib/fmt";
 import { getCategory, productList } from "@/content/trading";
 import { travelServices } from "@/content/travel";
+import { countryCodes } from "@/content/countries";
+
+/** Countries as options: ISO codes as values, names in the given language (BCP 47), sorted. */
+function countryOptions(lang: string): FieldOption[] {
+  let dn: Intl.DisplayNames | undefined;
+  try {
+    dn = new Intl.DisplayNames([lang, "en"], { type: "region" });
+  } catch {
+    dn = undefined;
+  }
+  return countryCodes
+    .map((code) => ({ value: code, label: dn?.of(code) ?? code }))
+    .sort((a, b) => a.label.localeCompare(b.label, lang));
+}
 
 export type InquiryVariant = "general" | "visa" | "business-setup" | "trading" | "travel";
 
@@ -51,6 +65,8 @@ export function getFields(
   context: string | undefined,
   f: FormT = en.form,
   products: ProductNames = en.trading.products,
+  /** Language for country names (BCP 47). The server leaves it out to get English names for the team. */
+  lang = "en",
 ): FieldDef[] {
   const L = f.fields;
   const O = f.options;
@@ -149,9 +165,9 @@ export function getFields(
         {
           name: "country",
           label: L.yourCountry,
-          type: "text",
+          type: "select",
+          options: countryOptions(lang),
           autoComplete: "country-name",
-          maxLength: 80,
           half: true,
         },
         {
@@ -214,10 +230,10 @@ export function getFields(
         {
           name: "country",
           label: L.country,
-          type: "text",
+          type: "select",
           required: true,
+          options: countryOptions(lang),
           autoComplete: "country-name",
-          maxLength: 80,
           half: true,
         },
         productField,
@@ -301,21 +317,21 @@ export function getFields(
       return [
         nameField,
         emailField,
+        phoneField,
+        {
+          name: "country",
+          label: L.country,
+          type: "select",
+          options: countryOptions(lang),
+          autoComplete: "country-name",
+          half: true,
+        },
         {
           name: "topic",
           label: L.topic,
           type: "select",
           required: true,
           options: opts(O.topics),
-          half: true,
-        },
-        {
-          name: "country",
-          label: L.country,
-          type: "text",
-          autoComplete: "country-name",
-          maxLength: 80,
-          half: true,
         },
         {
           name: "message",
@@ -326,7 +342,6 @@ export function getFields(
           rows: 5,
           maxLength: 3000,
         },
-        phoneField,
         consentField,
       ];
   }

@@ -16,8 +16,8 @@ export async function HeroSection() {
           {t.hero.title}
         </h1>
 
-        <div className="mt-10 grid items-start gap-10 lg:mt-14 lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-4 lg:pt-4">
+        <div className="mt-7 grid items-start gap-8 lg:mt-8 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-5 lg:pt-2">
             <p className="max-w-[30rem] text-lead text-mist">{t.hero.lead}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href="#divisions" variant="accent">
@@ -28,7 +28,7 @@ export async function HeroSection() {
               </ButtonLink>
             </div>
           </div>
-          <div className="-mx-5 sm:-mx-8 lg:col-span-8 lg:-mr-24 lg:ml-0 xl:-mr-40">
+          <div className="-mx-5 sm:-mx-8 lg:col-span-7 lg:-mr-24 lg:ml-0 xl:-mr-40">
             <ArchipelagoMap />
           </div>
         </div>

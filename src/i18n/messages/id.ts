@@ -21,8 +21,8 @@ export const id: Messages = {
     toBeConfirmed: "Akan dikonfirmasi",
     pendingConfirmation: "Menunggu konfirmasi",
     checkOfficialSources: "Cek sumber resmi",
-    contactOurTeam: "Hubungi Tim Kami",
-    exploreOurServices: "Lihat Layanan Kami",
+    contactOurTeam: "Hubungi tim kami",
+    exploreOurServices: "Lihat layanan kami",
     requestConsultation: "Ajukan konsultasi",
     breadcrumb: "Navigasi halaman",
     language: "Bahasa",
@@ -46,19 +46,21 @@ export const id: Messages = {
       oss: { label: "OSS — Online Single Submission", note: "Sistem perizinan berusaha resmi" },
     },
     cta: {
-      buildTogether: "Mari Wujudkan Rencana Anda Bersama Kami",
+      buildTogether: "Mari wujudkan rencana Anda bersama kami",
     },
   },
 
   nav: {
+    applyVisa: "Ajukan visa",
     main: "Utama",
     mobile: "Menu seluler",
     menu: "Menu",
     close: "Tutup",
-    discuss: "Diskusikan Kebutuhan Anda",
+    discuss: "Diskusikan kebutuhan Anda",
     overview: "Ringkasan {label}",
     submenu: "Menu {label}",
     items: {
+      visa: "Visa",
       home: "Beranda",
       about: "Tentang",
       consulting: "Konsultasi Bisnis",
@@ -67,6 +69,7 @@ export const id: Messages = {
       contact: "Kontak",
     },
     intros: {
+      visa: "Pilih visa Indonesia Anda, lihat harganya di awal, dan ajukan secara online.",
       consulting: "Visa, izin tinggal, dan pendirian perusahaan bagi orang dan bisnis yang datang ke Indonesia.",
       trading: "Permintaan pembeli untuk komoditas Indonesia. Syarat dikonfirmasi untuk setiap permintaan.",
       travel: "Tiket, hotel, tur, antar-jemput, dan panduan untuk perjalanan di Indonesia.",
@@ -124,7 +127,7 @@ export const id: Messages = {
       name: "Perdagangan Internasional",
       summary:
         "Permintaan pembeli untuk komoditas Indonesia, mulai dari rempah dan produk kelapa sawit hingga kopi, kakao, dan mineral.",
-      services: ["Rempah & Herbal", "Produk Kelapa Sawit", "Kopi & Kakao", "Lima kategori lainnya"],
+      services: ["Rempah & Herbal", "Produk Kelapa Sawit", "Kopi & Kakao", "Empat kategori lainnya"],
     },
     travel: {
       name: "Tur & Perjalanan",
@@ -181,7 +184,7 @@ export const id: Messages = {
 
   hero: {
     company: "PT. Horra Prime Group",
-    title: "Mitra Terpercaya untuk Bisnis, Perdagangan & Perjalanan di Indonesia",
+    title: "Mitra terpercaya untuk bisnis, perdagangan & perjalanan di Indonesia",
     lead: "Konsultasi bisnis, perdagangan internasional, dan bantuan perjalanan yang terpadu untuk menghubungkan peluang di Indonesia dan pasar global.",
   },
 
@@ -196,7 +199,7 @@ export const id: Messages = {
     whyIntro: "Cara kami bekerja dengan klien, divisi mana pun yang Anda butuhkan.",
     tradingTitle: "Komoditas Indonesia untuk pembeli internasional",
     tradingIntro:
-      "Delapan kategori produk yang ditangani divisi Perdagangan Internasional. Ketersediaan, spesifikasi, dan syarat dikonfirmasi untuk setiap permintaan.",
+      "Tujuh kategori produk yang ditangani divisi Perdagangan Internasional. Ketersediaan, spesifikasi, dan syarat dikonfirmasi untuk setiap permintaan.",
     tradingLink: "Lihat divisi perdagangan",
     visaLabel: "Visa & Imigrasi",
     visaTitle: "Ajukan visa Indonesia secara online",
@@ -215,6 +218,7 @@ export const id: Messages = {
   },
 
   about: {
+    ctaTitle: "Ceritakan rencana Anda kepada kami",
     metaTitle: "Tentang Kami",
     metaDescription:
       "PT. Horra Prime Group adalah perusahaan Indonesia di bidang konsultasi bisnis, perdagangan internasional, serta tur dan perjalanan.",
@@ -341,7 +345,7 @@ export const id: Messages = {
     bdBadge: "Bangladesh −5%",
     catalogTitle: "Pilih visa Anda",
     catalogIntro:
-      "Harga per pemohon. Jika ada dua harga, yang lebih rendah adalah proses standar dan yang lebih tinggi adalah proses ekspres.",
+      "Harga per pemohon. Pilih tujuan perjalanan untuk mempersempit daftar, lalu pilih proses standar atau ekspres di formulir.",
     stepsTitle: "Cara pengajuan online",
     steps: [
       { title: "Pilih visa", text: "Bandingkan jenis visa, lama tinggal, dan harga, lalu pilih proses standar atau ekspres." },
@@ -402,9 +406,9 @@ export const id: Messages = {
     metaTitle: "Pengajuan visa",
     metaDescription: "Ajukan visa Indonesia secara online dan bayar dengan aman melalui Midtrans.",
     title: "Pengajuan visa",
-    lead: "Empat langkah singkat. Harga Anda, termasuk diskon Bangladesh bila ada, ditampilkan sebelum membayar.",
+    lead: "Pilih visa, isi data pemohon, lalu bayar online. Total harga ditampilkan sebelum Anda membayar.",
     crumb: "Ajukan online",
-    stepLabels: ["Visa", "Pemohon", "Dokumen", "Periksa & bayar"],
+    stepLabels: ["Visa", "Pemohon", "Persyaratan", "Periksa & bayar"],
     stepOf: "Langkah {n} dari {total}",
     back: "Kembali",
     next: "Lanjut",
@@ -486,6 +490,10 @@ export const id: Messages = {
     mustConfirm: "Mohon centang untuk melanjutkan.",
     fixErrors: "Mohon periksa kolom yang ditandai.",
     catalog: {
+      purposeLabel: "Apa tujuan perjalanan Anda?",
+      purposes: {"tourism": "Liburan & keluarga", "business": "Bisnis, acara & pelatihan", "invest": "Investasi", "live": "Tinggal di Indonesia", "extend": "Perpanjangan"},
+      showAll: "Tampilkan semua {count} visa",
+      usdNote: "Jumlah US$ hanya perkiraan. Pembayaran dalam Rupiah.",
       all: "Semua visa",
       B: "Visa on arrival",
       C: "Visa kunjungan",
@@ -827,11 +835,13 @@ export const id: Messages = {
   },
 
   trading: {
+    otherTitle: "Komoditas lainnya",
+    otherText: "Ragam produk untuk kategori ini dikonfirmasi atas permintaan.",
     metaTitle: "Perdagangan Internasional",
     metaDescription:
       "Permintaan pembeli untuk komoditas Indonesia: rempah dan herbal, produk kelapa sawit, kopi dan kakao, produk kelapa, petrokimia, batu bara dan mineral, serta hasil laut.",
     title: "Perdagangan Internasional",
-    lead: "Kami menangani permintaan pembeli internasional untuk komoditas Indonesia dalam delapan kategori produk. Ketersediaan, spesifikasi, dan syarat dikonfirmasi untuk setiap permintaan.",
+    lead: "Kami menangani permintaan pembeli internasional untuk komoditas Indonesia dalam tujuh kategori produk. Ketersediaan, spesifikasi, dan syarat dikonfirmasi untuk setiap permintaan.",
     browse: "Lihat kategori",
     sendInquiry: "Kirim permintaan produk",
     categoriesTitle: "Kategori produk",
@@ -1073,10 +1083,10 @@ export const id: Messages = {
         {
           h: "Berbagi informasi",
           p: [
-            "Kami dapat membagikan informasi kepada penyedia layanan yang membantu kami mengoperasikan situs, menerima pembayaran, atau menangani permintaan, dan — bila permintaan Anda membutuhkannya — kepada otoritas imigrasi Indonesia atau mitra yang terlibat dalam layanan. [Akan dilengkapi: kategori penyedia dan transfer ke luar Indonesia.]",
+            "Kami dapat membagikan informasi kepada penyedia layanan yang membantu kami mengoperasikan situs, menerima pembayaran, atau menangani permintaan, dan — bila permintaan Anda membutuhkannya — kepada otoritas imigrasi Indonesia atau mitra yang terlibat dalam layanan.",
           ],
         },
-        { h: "Penyimpanan", p: ["[Akan dilengkapi: berapa lama data permintaan dan pengajuan disimpan dan bagaimana dihapus.]"] },
+        { h: "Penyimpanan", p: ["Kami menyimpan data ini hanya selama diperlukan untuk menangani permintaan Anda dan memenuhi kewajiban hukum, lalu menghapusnya."] },
         {
           h: "Pilihan Anda",
           p: [
@@ -1123,7 +1133,7 @@ export const id: Messages = {
         {
           h: "Pesanan visa online dan pembayaran",
           p: [
-            "Harga visa di situs ini berlaku per pemohon dan dikonfirmasi di ringkasan pesanan sebelum pembayaran. Diskon khusus Bangladesh sebesar 5% berlaku bagi pemohon dengan paspor Bangladesh. Pembayaran diproses oleh Midtrans. [Akan dilengkapi: kebijakan pengembalian dana bila pengajuan tidak dapat diajukan atau ditolak.]",
+            "Harga visa di situs ini berlaku per pemohon dan dikonfirmasi di ringkasan pesanan sebelum pembayaran. Diskon khusus Bangladesh sebesar 5% berlaku bagi pemohon dengan paspor Bangladesh. Pembayaran diproses oleh Midtrans. Untuk pembatalan atau pengembalian dana, hubungi kami dan kami akan mengonfirmasi secara tertulis ketentuan yang berlaku untuk pesanan Anda.",
           ],
         },
         {
@@ -1138,7 +1148,7 @@ export const id: Messages = {
           h: "Hak kekayaan intelektual",
           p: ["Teks, desain, dan grafis di situs ini milik {company} atau digunakan dengan izin. Jangan memperbanyaknya tanpa persetujuan."],
         },
-        { h: "Hukum yang berlaku", p: ["[Akan dikonfirmasi: hukum dan yurisdiksi yang berlaku, mis. hukum Republik Indonesia.]"] },
+        { h: "Hukum yang berlaku", p: ["Ketentuan ini diatur oleh hukum Republik Indonesia."] },
         {
           h: "Perubahan",
           p: ["Kami dapat memperbarui ketentuan ini. Versi terbaru dipublikasikan di halaman ini. [Tambahkan tanggal “terakhir diperbarui” saat publikasi.]"],
@@ -1270,10 +1280,10 @@ export const id: Messages = {
 
   pay: {
     invoice: {
-      metaTitle: "Bayar invoice",
+      metaTitle: "Bayar tagihan",
       metaDescription: "Pembayaran online yang aman untuk invoice dari PT. Horra Prime Group.",
       crumb: "Pembayaran",
-      title: "Bayar invoice Anda",
+      title: "Bayar tagihan Anda",
       lead: "Bayar dengan aman melalui transfer bank (virtual account), QRIS, dompet digital, atau kartu. Pembayaran diproses oleh Midtrans.",
       notConfiguredTitle: "Pembayaran online belum tersedia",
       notConfiguredText: "Silakan hubungi kami untuk mengatur pembayaran.",

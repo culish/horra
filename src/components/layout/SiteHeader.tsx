@@ -15,6 +15,7 @@ import { cn } from "@/lib/cn";
 
 const isActive = (pathname: string, item: NavItem) => {
   if (item.href === "/") return pathname === "/";
+  if (item.id === "consulting" && pathname.startsWith("/visa-immigration")) return false;
   if (pathname === item.href || pathname.startsWith(`${item.href}/`)) return true;
   return Boolean(item.groups?.some((g) => g.links.some((l) => l.href.split("#")[0] === pathname)));
 };
@@ -118,79 +119,82 @@ export function SiteHeader({ nav }: { nav: NavItem[] }) {
 
           <nav ref={navRef} aria-label={t.nav.main} className="hidden xl:block">
             <ul className="flex items-center">
-              {nav.map((item) => {
-                const active = isActive(pathname, item);
-                const linkClass = cn(
-                  "relative flex h-[72px] items-center px-2.5 text-[0.875rem] font-medium whitespace-nowrap transition-colors 2xl:px-3 2xl:text-[0.9375rem]",
-                  active ? "text-navy" : "text-ink-soft hover:text-navy",
-                  active &&
-                    "after:absolute after:inset-x-2.5 after:bottom-[18px] after:h-[2px] after:bg-gold after:content-['']",
-                );
+              {nav
+                .filter((item) => item.id !== "home")
+                .map((item) => {
+                  const active = isActive(pathname, item);
+                  const linkClass = cn(
+                    "relative flex h-[72px] items-center px-2.5 text-[0.875rem] font-medium whitespace-nowrap transition-colors 2xl:px-3 2xl:text-[0.9375rem]",
+                    active ? "text-navy" : "text-ink-soft hover:text-navy",
+                    active &&
+                      "after:absolute after:inset-x-2.5 after:bottom-[18px] after:h-[2px] after:bg-gold after:content-['']",
+                  );
 
-                if (!item.groups) {
+                  if (!item.groups) {
+                    return (
+                      <li key={item.id}>
+                        <Link
+                          href={item.href}
+                          className={linkClass}
+                          aria-current={pathname === item.href ? "page" : undefined}
+                        >
+                          {item.label}
+                        </Link>
+                      </li>
+                    );
+                  }
+
+                  const open = openMenu === item.id;
                   return (
-                    <li key={item.id}>
-                      <Link
-                        href={item.href}
-                        className={linkClass}
-                        aria-current={pathname === item.href ? "page" : undefined}
+                    <li
+                      key={item.id}
+                      onPointerEnter={onItemPointerEnter(item.id)}
+                      onPointerLeave={onItemPointerLeave}
+                      onBlur={onItemBlur}
+                    >
+                      <div className="flex items-center">
+                        <Link
+                          href={item.href}
+                          className={linkClass}
+                          aria-current={pathname === item.href ? "page" : undefined}
+                          onClick={closeAll}
+                        >
+                          {item.label}
+                        </Link>
+                        <button
+                          type="button"
+                          id={`toggle-${item.id}`}
+                          aria-expanded={open}
+                          aria-controls={`menu-${item.id}`}
+                          onClick={() => (open ? setOpenMenu(null) : openNow(item.id))}
+                          className="mr-0.5 -ml-1 flex size-7 items-center justify-center rounded-[3px] text-ink-soft hover:bg-navy/[0.05] hover:text-navy"
+                        >
+                          <span className="sr-only">{fmt(t.nav.submenu, { label: item.label })}</span>
+                          <ChevronDown
+                            aria-hidden
+                            className={cn("size-4 transition-transform duration-200", open && "rotate-180")}
+                          />
+                        </button>
+                      </div>
+                      <div
+                        id={`menu-${item.id}`}
+                        hidden={!open}
+                        className="absolute inset-x-0 top-full border-y border-navy/10 bg-ivory shadow-[0_24px_40px_-24px_rgb(21_43_129/0.35)]"
                       >
-                        {item.label}
-                      </Link>
+                        <MegaPanel item={item} onNavigate={closeAll} />
+                      </div>
                     </li>
                   );
-                }
-
-                const open = openMenu === item.id;
-                return (
-                  <li
-                    key={item.id}
-                    onPointerEnter={onItemPointerEnter(item.id)}
-                    onPointerLeave={onItemPointerLeave}
-                    onBlur={onItemBlur}
-                  >
-                    <div className="flex items-center">
-                      <Link
-                        href={item.href}
-                        className={linkClass}
-                        aria-current={pathname === item.href ? "page" : undefined}
-                        onClick={closeAll}
-                      >
-                        {item.label}
-                      </Link>
-                      <button
-                        type="button"
-                        id={`toggle-${item.id}`}
-                        aria-expanded={open}
-                        aria-controls={`menu-${item.id}`}
-                        onClick={() => (open ? setOpenMenu(null) : openNow(item.id))}
-                        className="mr-0.5 -ml-1 flex size-7 items-center justify-center rounded-[3px] text-ink-soft hover:bg-navy/[0.05] hover:text-navy"
-                      >
-                        <span className="sr-only">{fmt(t.nav.submenu, { label: item.label })}</span>
-                        <ChevronDown
-                          aria-hidden
-                          className={cn("size-4 transition-transform duration-200", open && "rotate-180")}
-                        />
-                      </button>
-                    </div>
-                    <div
-                      id={`menu-${item.id}`}
-                      hidden={!open}
-                      className="absolute inset-x-0 top-full border-y border-navy/10 bg-ivory shadow-[0_24px_40px_-24px_rgb(21_43_129/0.35)]"
-                    >
-                      <MegaPanel item={item} onNavigate={closeAll} />
-                    </div>
-                  </li>
-                );
-              })}
+                })}
             </ul>
           </nav>
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <LanguageSwitcher />
+            {/* Hidden at xl (1280–1535px), where the full nav needs the room */}
             <div className="hidden sm:block xl:hidden 2xl:block">
-              <ButtonLink href="/contact" size="sm" onClick={closeAll}>
-                {t.nav.discuss}
+              <ButtonLink href="/visa-immigration/apply" size="sm" onClick={closeAll}>
+                {t.nav.applyVisa}
               </ButtonLink>
             </div>
             <button

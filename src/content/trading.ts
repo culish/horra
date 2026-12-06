@@ -87,8 +87,8 @@ export const tradingCategories: TradingCategory[] = [
   { slug: "petrochemical", icon: "petrochemical", groups: [] },
   { slug: "coal-minerals", icon: "coal", groups: [] },
   { slug: "seafood-marine", icon: "seafood", groups: [] },
-  { slug: "minerals", icon: "minerals", groups: [] },
 ];
+// "Minerals" was merged into "Coal & Minerals" (the profile listed both); /minerals redirects there.
 
 export const getCategory = (slug: string) => tradingCategories.find((c) => c.slug === slug);
 

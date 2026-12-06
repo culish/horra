@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { AlertCircle, BadgePercent, Check, CheckCircle2, Clock, FileText, LoaderCircle, Lock } from "lucide-react";
 import Link from "@/components/ui/Link";
@@ -34,6 +34,8 @@ const empty: Values = {
 const input =
   "min-h-12 w-full rounded-[3px] border border-navy/20 bg-white px-3.5 text-[1rem] text-charcoal placeholder:text-stone/70 hover:border-navy/35 focus:border-forest aria-[invalid=true]:border-[#B42318]";
 
+const DRAFT_KEY = "horra-visa-draft";
+
 const docKeys = ["passport", "photo", "ticket", "bank", "address", "sponsor", "kitas"] as const;
 
 /**
@@ -58,6 +60,43 @@ export function VisaApplication({ snap }: { snap: SnapConfig | null }) {
   const [status, setStatus] = useState<Status>("idle");
   const [orderId, setOrderId] = useState("");
   const topRef = useRef<HTMLDivElement>(null);
+
+  // Keep a draft in this browser tab so a refresh or an accidental back does not lose the form.
+  const restored = useRef(false);
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(DRAFT_KEY);
+      if (raw) {
+        const d = JSON.parse(raw) as { visaId?: string; tier?: VisaTier; values?: Partial<Values> };
+        // Restoring from browser storage has to happen after hydration, hence setState in an effect.
+        // A visa picked from the catalogue link wins over the saved one.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        if (d.visaId && getVisa(d.visaId) && !searchParams.get("visa")) setVisaId(d.visaId);
+        if (d.tier === "standard" || d.tier === "express") setTier(d.tier);
+        if (d.values) setValues((v) => ({ ...v, ...d.values }));
+      }
+    } catch {
+      /* storage unavailable or corrupt: start empty */
+    }
+    restored.current = true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (!restored.current) return;
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ visaId, tier, values }));
+    } catch {
+      /* ignore */
+    }
+  }, [visaId, tier, values]);
+
+  /** "12 March 2027" in the visitor's language, from a yyyy-mm-dd input value */
+  const showDate = (iso: string) => {
+    const d = new Date(`${iso}T00:00:00`);
+    return iso && !Number.isNaN(d.getTime())
+      ? d.toLocaleDateString(htmlLang[locale], { day: "numeric", month: "long", year: "numeric" })
+      : iso;
+  };
 
   const visa = getVisa(visaId)!;
   const effectiveTier: VisaTier = visa.express ? tier : "standard";
@@ -139,7 +178,14 @@ export function VisaApplication({ snap }: { snap: SnapConfig | null }) {
       setOrderId(body.orderId ?? "");
       setStatus("open");
       window.snap.pay(body.token, {
-        onSuccess: () => setStatus("success"),
+        onSuccess: () => {
+          setStatus("success");
+          try {
+            sessionStorage.removeItem(DRAFT_KEY);
+          } catch {
+            /* ignore */
+          }
+        },
         onPending: () => setStatus("pending"),
         onError: () => setStatus("error"),
         onClose: () => setStatus((s) => (s === "open" ? "closed" : s)),
@@ -218,7 +264,10 @@ export function VisaApplication({ snap }: { snap: SnapConfig | null }) {
         </ol>
 
         <div className="mt-8 rounded-[8px] border border-navy/10 bg-white p-6 sm:p-9">
-          <p className="text-sm font-semibold text-stone">{fmt(a.stepOf, { n: step + 1, total: 4 })}</p>
+          <p className="text-sm font-semibold text-stone">
+            {fmt(a.stepOf, { n: step + 1, total: 4 })}
+            <span className="sm:hidden"> · {a.stepLabels[step]}</span>
+          </p>
 
           {/* Step 1 — visa */}
           {step === 0 && (
@@ -291,10 +340,6 @@ export function VisaApplication({ snap }: { snap: SnapConfig | null }) {
                 </div>
               </fieldset>
 
-              <p className="mt-6 flex items-start gap-2 text-sm text-gold-ink">
-                <BadgePercent aria-hidden className="mt-0.5 size-4 shrink-0" />
-                {a.bdNotice}
-              </p>
             </div>
           )}
 
@@ -447,8 +492,8 @@ export function VisaApplication({ snap }: { snap: SnapConfig | null }) {
                     [a.fields.fullName, values.fullName, 1],
                     [a.fields.nationality, countryName(values.nationality), 1],
                     [a.fields.passportNumber, values.passportNumber.toUpperCase(), 1],
-                    [a.fields.passportExpiry, values.passportExpiry, 1],
-                    [a.fields.arrival, values.arrival, 1],
+                    [a.fields.passportExpiry, showDate(values.passportExpiry), 1],
+                    [a.fields.arrival, showDate(values.arrival), 1],
                     [a.fields.email, values.email, 1],
                     [a.fields.phone, values.phone, 1],
                   ] as const
