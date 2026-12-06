@@ -24,6 +24,7 @@ export default async function BusinessSetupPage() {
     <>
       <PageHero
         division="consulting"
+        image="setup"
         label={b.label}
         crumbs={[
           { label: t.common.home, href: "/" },
@@ -33,8 +34,8 @@ export default async function BusinessSetupPage() {
         title={b.title}
         lead={b.lead}
       >
-        <ButtonLink href="#inquiry">{t.common.requestConsultation}</ButtonLink>
-        <ButtonLink href="#pay-online" variant="outline">
+        <ButtonLink href="#inquiry" variant="accent">{t.common.requestConsultation}</ButtonLink>
+        <ButtonLink href="#pay-online" variant="outline-light">
           {t.pay.service.title}
         </ButtonLink>
       </PageHero>

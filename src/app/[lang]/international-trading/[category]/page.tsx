@@ -51,6 +51,7 @@ export default async function TradingCategoryPage({ params }: PageProps<"/[lang]
     <>
       <PageHero
         division="trading"
+        image={category.slug === "coal-minerals" ? "coal" : "trading"}
         label={tr.title}
         crumbs={[
           { label: t.common.home, href: "/" },
@@ -60,9 +61,9 @@ export default async function TradingCategoryPage({ params }: PageProps<"/[lang]
         title={copy.name}
         lead={copy.intro}
       >
-        <ButtonLink href="#inquiry">{tr.sendInquiry}</ButtonLink>
+        <ButtonLink href="#inquiry" variant="accent">{tr.sendInquiry}</ButtonLink>
         {count > 0 && (
-          <ButtonLink href="#products" variant="outline">
+          <ButtonLink href="#products" variant="outline-light">
             {fmt(k.viewProducts, { count })}
           </ButtonLink>
         )}

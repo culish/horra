@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  images: { remotePatterns: [new URL("https://images.unsplash.com/photo-*?w=2400&q=70")] },
   async redirects() {
     return [
       // The brief allows either path; the canonical page lives under /visa-immigration.

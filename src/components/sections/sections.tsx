@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Container, ButtonLink } from "@/components/ui/primitives";
 import { Breadcrumbs, type Crumb } from "@/components/ui/notices";
-import { RegionMap } from "@/components/art/RegionMap";
+import Image from "next/image";
 import { KawungPattern } from "@/components/art/KawungPattern";
 import type { DivisionKey } from "@/content/divisions";
 import { cn } from "@/lib/cn";
@@ -9,11 +9,24 @@ import { getT } from "@/i18n/server";
 
 /* ------------------------------------------------------------------ PageHero (inner pages) */
 
+// Unsplash License photos (free for commercial use). The ?w=2400&q=70 query must match next.config remotePatterns.
+const heroImages = {
+  city: "photo-1750611395240-41fcfe673a83", // Jakarta skyline, Iqro Rinaldi
+  consulting: "photo-1758518731457-5ef826b75b3b", // business meeting, Vitaly Gariev
+  setup: "photo-1758518731462-d091b0b4ed0d", // contract signing, Vitaly Gariev
+  visa: "photo-1581553673739-c4906b5d0de8", // stamped passport, Henry Thong
+  trading: "photo-1635851801927-44c4d1c555af", // container ship, Eilis Garvey
+  coal: "photo-1523848309072-c199db53f137", // coal mine, South Kalimantan, Dominik Vanyi
+  travel: "photo-1761521998544-272ad6456514", // Balinese temple, Nicole Arango Lang
+};
+export type HeroImage = keyof typeof heroImages;
+
 export function PageHero({
   crumbs,
   title,
   lead,
   division,
+  image = division ?? "city",
   label,
   logo,
   children,
@@ -22,6 +35,8 @@ export function PageHero({
   title: string;
   lead: ReactNode;
   division?: DivisionKey;
+  /** Background photo; defaults to the division's, else the Jakarta skyline */
+  image?: HeroImage;
   /** Short context line above the title, e.g. the division a page belongs to */
   label?: string;
   /** Division logo shown above the title */
@@ -29,24 +44,28 @@ export function PageHero({
   children?: ReactNode;
 }) {
   return (
-    <section aria-labelledby="page-title" className="relative overflow-hidden border-b border-navy/10 bg-sand">
-      {division && (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-24 bottom-[-12%] hidden w-[54%] max-w-[760px] opacity-[0.55] lg:block"
-        >
-          <RegionMap division={division} land="rgb(21 43 129 / 0.18)" neighbors="rgb(21 43 129 / 0.07)" />
-        </div>
-      )}
+    <section aria-labelledby="page-title" data-surface="dark" className="relative overflow-hidden bg-navy text-ivory">
+      <Image
+        src={`https://images.unsplash.com/${heroImages[image]}?w=2400&q=70`}
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover"
+      />
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-gradient-to-r from-navy-deep/95 via-navy/80 to-navy/65 md:to-navy/40"
+      />
       <Container className="relative pt-10 pb-16 md:pt-14 md:pb-24">
         <Breadcrumbs items={crumbs} />
         <div className="mt-10 max-w-[46rem] md:mt-16">
-          {logo && <div className="mb-8">{logo}</div>}
-          {label && <p className="mb-4 text-[0.9375rem] font-semibold text-forest">{label}</p>}
-          <h1 id="page-title" className="text-display font-semibold text-balance text-navy">
+          {logo && <div className="mb-8 inline-block rounded-[6px] bg-ivory px-4 py-3">{logo}</div>}
+          {label && <p className="mb-4 text-[0.9375rem] font-semibold text-gold">{label}</p>}
+          <h1 id="page-title" className="text-display font-semibold text-balance">
             {title}
           </h1>
-          <div className="mt-6 max-w-[40rem] text-lead text-ink-soft">{lead}</div>
+          <div className="mt-6 max-w-[40rem] text-lead text-mist">{lead}</div>
           {children && <div className="mt-9 flex flex-wrap gap-3">{children}</div>}
         </div>
       </Container>

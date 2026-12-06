@@ -29,6 +29,7 @@ export default async function C1TouristVisaPage() {
     <>
       <PageHero
         division="consulting"
+        image="visa"
         label={c.label}
         crumbs={[
           { label: t.common.home, href: "/" },
@@ -39,17 +40,17 @@ export default async function C1TouristVisaPage() {
         lead={
           <>
             {c.lead}
-            <span className="mt-5 block text-[1rem] font-semibold text-navy">
+            <span className="mt-5 block text-[1rem] font-semibold text-ivory">
               {`${c.priceLabel}: ${formatIdr(visa.standard, locale)} – ${formatIdr(visa.express!, locale)}`}
-              <span className="ml-2 rounded-full bg-gold/20 px-2.5 py-0.5 text-sm text-gold-ink">
+              <span className="ml-2 rounded-full bg-gold/20 px-2.5 py-0.5 text-sm text-gold">
                 {t.apply.catalog.bdBadge}
               </span>
             </span>
           </>
         }
       >
-        <ButtonLink href="/visa-immigration/apply?visa=c1">{c.apply}</ButtonLink>
-        <ButtonLink href="#documents" variant="outline">
+        <ButtonLink href="/visa-immigration/apply?visa=c1" variant="accent">{c.apply}</ButtonLink>
+        <ButtonLink href="#documents" variant="outline-light">
           {c.checklist}
         </ButtonLink>
       </PageHero>

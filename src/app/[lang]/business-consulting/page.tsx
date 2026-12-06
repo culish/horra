@@ -46,8 +46,8 @@ export default async function BusinessConsultingPage() {
         title={c.title}
         lead={c.lead}
       >
-        <ButtonLink href="#inquiry">{c.discuss}</ButtonLink>
-        <ButtonLink href="/visa-immigration/apply" variant="outline">
+        <ButtonLink href="#inquiry" variant="accent">{c.discuss}</ButtonLink>
+        <ButtonLink href="/visa-immigration/apply" variant="outline-light">
           {t.nav.links.visaApply}
         </ButtonLink>
       </PageHero>
