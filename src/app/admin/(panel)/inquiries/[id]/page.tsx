@@ -10,7 +10,7 @@ import { Notes } from "@/components/admin/Notes";
 import { updateInquiryStatus } from "../../../actions";
 import { can, requireUser } from "@/lib/admin/auth";
 import { formatDateTime, getInquiry, inquiryFields, inquiryStatuses, variantLabels } from "@/lib/admin/data";
-import { dbConfigured } from "@/lib/db";
+import { dbProblem } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Detail inquiry" };
 
@@ -24,7 +24,8 @@ export default function InquiryDetailPage({ params }: PageProps<"/admin/inquirie
 
 async function Content({ params }: { params: PageProps<"/admin/inquiries/[id]">["params"] }) {
   await connection();
-  if (!dbConfigured()) return <DbMissing />;
+  const problem = await dbProblem();
+  if (problem) return <DbMissing problem={problem} />;
   const user = await requireUser("view");
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id < 1) notFound();

@@ -3,7 +3,7 @@ import NextLink from "next/link";
 import { CreditCard, Inbox, KeyRound, LayoutDashboard, Link2, LogOut, Users } from "lucide-react";
 import { Wordmark } from "@/components/admin/Wordmark";
 import { can, getSessionUser, roleLabels } from "@/lib/admin/auth";
-import { dbConfigured } from "@/lib/db";
+import { dbProblem } from "@/lib/db";
 import { logout } from "../actions";
 
 export const instant = false;
@@ -31,7 +31,7 @@ const link =
   "flex items-center gap-2.5 rounded-[3px] px-3 py-2 text-[0.9rem] text-mist hover:bg-white/10 hover:text-ivory";
 
 async function Nav() {
-  if (!dbConfigured()) return null;
+  if (await dbProblem()) return null;
   const user = await getSessionUser();
   if (!user) return null;
   return (

@@ -10,7 +10,7 @@ import { Notes } from "@/components/admin/Notes";
 import { updateManualStatus } from "../../../actions";
 import { can, requireUser } from "@/lib/admin/auth";
 import { formatDateTime, getOrder, manualStatuses, orderKinds, orderStatuses } from "@/lib/admin/data";
-import { dbConfigured } from "@/lib/db";
+import { dbProblem } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Detail pembayaran" };
 
@@ -46,7 +46,8 @@ export default function PaymentDetailPage({ params }: PageProps<"/admin/payments
 
 async function Content({ params }: { params: PageProps<"/admin/payments/[id]">["params"] }) {
   await connection();
-  if (!dbConfigured()) return <DbMissing />;
+  const problem = await dbProblem();
+  if (problem) return <DbMissing problem={problem} />;
   const user = await requireUser("view");
   const { id } = await params;
   const order = await getOrder(decodeURIComponent(id));

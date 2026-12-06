@@ -8,7 +8,7 @@ import { Notice } from "@/components/admin/forms";
 import { buttonClass } from "@/components/ui/primitives";
 import { isRole, requireUser, roleDescriptions, roleLabels, roles } from "@/lib/admin/auth";
 import { formatDateTime, listUsers } from "@/lib/admin/data";
-import { dbConfigured } from "@/lib/db";
+import { dbProblem } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Kelola user" };
 
@@ -22,7 +22,8 @@ export default function UsersPage({ searchParams }: PageProps<"/admin/users">) {
 
 async function Content({ searchParams }: { searchParams: PageProps<"/admin/users">["searchParams"] }) {
   await connection();
-  if (!dbConfigured()) return <DbMissing />;
+  const problem = await dbProblem();
+  if (problem) return <DbMissing problem={problem} />;
   const me = await requireUser("manageUsers");
   const { saved } = await searchParams;
   const users = await listUsers();

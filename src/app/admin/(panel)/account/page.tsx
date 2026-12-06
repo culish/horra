@@ -6,7 +6,7 @@ import { Card, DL, Loading, PageTitle } from "@/components/admin/ui";
 import { ActionForm } from "@/components/admin/forms";
 import { changeOwnPassword } from "../../actions";
 import { requireUser, roleDescriptions, roleLabels } from "@/lib/admin/auth";
-import { dbConfigured } from "@/lib/db";
+import { dbProblem } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Akun saya" };
 
@@ -20,7 +20,8 @@ export default function AccountPage() {
 
 async function Content() {
   await connection();
-  if (!dbConfigured()) return <DbMissing />;
+  const problem = await dbProblem();
+  if (problem) return <DbMissing problem={problem} />;
   const me = await requireUser("view");
   return (
     <>

@@ -113,6 +113,19 @@ function ensureSchema() {
   return globalForDb.horraSchema;
 }
 
+/** null when the database answers; otherwise "missing" (not configured) or the driver's error code. */
+export async function dbProblem(): Promise<string | null> {
+  if (!dbConfigured()) return "missing";
+  try {
+    await ensureSchema();
+    return null;
+  } catch (e) {
+    const err = e as { code?: string; message?: string };
+    console.error("[db] connection failed:", err.code, err.message);
+    return err.code ?? "unknown";
+  }
+}
+
 export type Row = RowDataPacket;
 
 export async function query<T = Row>(sql: string, params: unknown[] = []): Promise<T[]> {
