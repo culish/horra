@@ -87,6 +87,8 @@ All variables are optional; see [`.env.example`](./.env.example).
 | `NEXT_PUBLIC_OFFICE_ADDRESS`      | Office address, text only (default: Jl. Pesona Cinere Residence, Blok F No. 7)           |
 | `NEXT_PUBLIC_OFFICE_HOURS`        | Opening hours (text only)                                                                |
 | `NEXT_PUBLIC_SOCIAL_*`            | `LINKEDIN`, `INSTAGRAM`, `FACEBOOK`, `YOUTUBE` — only filled-in profiles are shown        |
+| `DB_HOST` … `DB_NAME` / `DATABASE_URL` | **Server only.** MySQL for the staff area (`/admin`)                                      |
+| `ADMIN_SETUP_KEY`                 | **Server only.** One-time key to create the first admin at `/admin/setup`                |
 | `INQUIRY_WEBHOOK_URL`             | **Server only.** Where inquiries are delivered (see below)                               |
 | `INQUIRY_WEBHOOK_TOKEN`           | **Server only.** Optional bearer token for the webhook                                   |
 | `MIDTRANS_SERVER_KEY`             | **Server only.** Midtrans server key (sandbox or production)                             |
@@ -132,6 +134,15 @@ Text lives in `src/i18n/messages/{en,id,zh,bn}.ts`. `en.ts` is the reference and
 
 Visa prices (IDR, per applicant, standard and optional express) are in `src/content/visa-catalog.ts`. Holders of a Bangladesh passport (nationality `BD`) get `BANGLADESH_DISCOUNT` (5%) off. The price is always recalculated on the server in `/api/payments/order`; the amount shown in the browser is never trusted.
 
+### Staff area → `/admin`
+
+Signed-in staff see payments and inquiries, create payment links, record payments made outside Midtrans and add internal notes. It needs a MySQL database (`DB_*` or `DATABASE_URL`, see `.env.example`); without one the public site works as before and `/admin` says what to set.
+
+- **First admin:** set `ADMIN_SETUP_KEY`, open `/admin/setup`, enter the key and the admin's details. The page stops working once a user exists.
+- **Roles:** *Admin* (everything, including managing users), *Staff* (view, payment links, manual payments, notes, inquiry status), *Viewer* (read only). Every page and server action checks the role on the server. There is always at least one active admin.
+- **What is saved:** visa and service orders (including the applicant's passport details), invoice links created in `/admin`, payment status from the Midtrans notification, and inquiries. Inquiries are saved even without `INQUIRY_WEBHOOK_URL`; webhooks still receive everything as before.
+- **Security:** scrypt password hashes, server-side sessions (7 days, httpOnly cookie, only a hash of the token is stored), login throttling, and deactivating a user or resetting their password signs them out everywhere. `/pay/admin` with `PAYMENT_ADMIN_KEY` still works for existing integrations.
+
 ### Payments → Midtrans
 
 There are three ways to pay, all through Midtrans Snap:
@@ -147,7 +158,7 @@ Payment status for all three arrives through the same notification endpoint; the
 For invoices, payment works per link: staff agree the amount with the customer, create a **payment link**, and send it by email or WhatsApp. The customer opens it, checks the invoice and pays in the Midtrans Snap window (virtual account, QRIS, e-wallets, cards — whatever is enabled in the Midtrans dashboard).
 
 1. **Staff** open `/pay/admin`, enter the staff key (`PAYMENT_ADMIN_KEY`), invoice number, amount, description and customer, and get a link like `/pay?t=…`. The same is available as an API: `POST /api/payments/links` with `Authorization: Bearer <PAYMENT_ADMIN_KEY>`.
-2. **The link** carries the invoice details signed with `PAYMENT_LINK_SECRET` (HMAC-SHA256). Nothing is stored on the site; any change to the link makes it invalid, and it expires after the chosen number of days (1–30).
+2. **The link** carries the invoice details signed with `PAYMENT_LINK_SECRET` (HMAC-SHA256). The amount is never read from the database; any change to the link makes it invalid, and it expires after the chosen number of days (1–30).
 3. **Checkout** (`POST /api/payments/checkout`) re-verifies the link, refuses if Midtrans already shows it as paid, then creates a Snap transaction for the signed amount. Order ids are `<invoice>-<link id>`; a retry after an expired or abandoned attempt gets a suffix.
 4. **Notification:** in the Midtrans dashboard set the *Payment Notification URL* to `https://<domain>/api/payments/midtrans/notification` and the *Finish Redirect URL* to `https://<domain>/pay/finish`. The endpoint checks `signature_key`, re-reads the transaction from Midtrans, and forwards this to `PAYMENT_WEBHOOK_URL`:
 

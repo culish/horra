@@ -1,13 +1,15 @@
 import { getFields, isVariant, validateInquiry, type InquiryValues } from "@/lib/inquiry";
 import { isLocale } from "@/i18n/config";
 import { messages } from "@/i18n/messages";
+import { recordInquiry } from "@/lib/records";
 
 /**
  * Inquiry endpoint.
  *
  * Validates the submission with the same rules as the client form, then forwards it as JSON to
+ * the database for /admin (when configured) and to
  * INQUIRY_WEBHOOK_URL (any HTTPS endpoint: a CRM, Zapier/Make hook, Formspree, a serverless
- * mailer, etc.). If no webhook is configured it responds 503 `not_configured`, and the form tells
+ * mailer, etc.). If neither is configured it responds 503 `not_configured`, and the form tells
  * the visitor plainly that nothing was sent. Personal data is never logged.
  *
  * Before launch, also consider rate limiting (e.g. at the CDN / platform level) and a CAPTCHA.
@@ -54,9 +56,6 @@ export async function POST(request: Request) {
   // Honeypot filled in: likely a bot. Respond as accepted without forwarding anything.
   if (typeof body.website === "string" && body.website.trim()) return json({ ok: true });
 
-  const webhook = process.env.INQUIRY_WEBHOOK_URL?.trim();
-  if (!webhook) return json({ ok: false, reason: "not_configured" }, 503);
-
   const payload = {
     source: "horra-prime-group-website",
     variant: body.variant,
@@ -73,6 +72,18 @@ export async function POST(request: Request) {
       })),
   };
 
+  // Saved for the staff area (/admin) when a database is configured.
+  const saved = await recordInquiry({
+    variant: body.variant,
+    context: payload.context,
+    language: locale,
+    page: payload.page,
+    fields: payload.fields,
+  });
+
+  const webhook = process.env.INQUIRY_WEBHOOK_URL?.trim();
+  if (!webhook) return saved ? json({ ok: true }) : json({ ok: false, reason: "not_configured" }, 503);
+
   try {
     const headers: Record<string, string> = { "Content-Type": "application/json" };
     const token = process.env.INQUIRY_WEBHOOK_TOKEN?.trim();
@@ -86,11 +97,11 @@ export async function POST(request: Request) {
     });
     if (!res.ok) {
       console.error(`[inquiry] webhook responded ${res.status}`);
-      return json({ ok: false, reason: "delivery_failed" }, 502);
+      return saved ? json({ ok: true }) : json({ ok: false, reason: "delivery_failed" }, 502);
     }
     return json({ ok: true });
   } catch {
     console.error("[inquiry] webhook request failed");
-    return json({ ok: false, reason: "delivery_failed" }, 502);
+    return saved ? json({ ok: true }) : json({ ok: false, reason: "delivery_failed" }, 502);
   }
 }
