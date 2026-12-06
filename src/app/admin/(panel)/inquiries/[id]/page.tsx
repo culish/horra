@@ -1,0 +1,93 @@
+import { Suspense } from "react";
+import NextLink from "next/link";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import type { Metadata } from "next";
+import { DbMissing } from "@/components/admin/Gate";
+import { Card, DL, InquiryStatus, Loading, PageTitle } from "@/components/admin/ui";
+import { ActionForm } from "@/components/admin/forms";
+import { Notes } from "@/components/admin/Notes";
+import { updateInquiryStatus } from "../../../actions";
+import { can, requireUser } from "@/lib/admin/auth";
+import { formatDateTime, getInquiry, inquiryFields, inquiryStatuses, variantLabels } from "@/lib/admin/data";
+import { dbConfigured } from "@/lib/db";
+
+export const metadata: Metadata = { title: "Detail inquiry" };
+
+export default function InquiryDetailPage({ params }: PageProps<"/admin/inquiries/[id]">) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <Content params={params} />
+    </Suspense>
+  );
+}
+
+async function Content({ params }: { params: PageProps<"/admin/inquiries/[id]">["params"] }) {
+  await connection();
+  if (!dbConfigured()) return <DbMissing />;
+  const user = await requireUser("view");
+  const id = Number((await params).id);
+  if (!Number.isInteger(id) || id < 1) notFound();
+  const row = await getInquiry(id);
+  if (!row) notFound();
+  const canEdit = can(user.role, "edit");
+
+  return (
+    <>
+      <p className="mb-2 text-sm">
+        <NextLink href="/admin/inquiries" className="text-forest hover:underline">
+          ← Inquiry
+        </NextLink>
+      </p>
+      <PageTitle
+        title={row.name ?? "Inquiry"}
+        lead={`${variantLabels[row.variant] ?? row.variant} · ${formatDateTime(row.created_at)}`}
+      />
+      <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
+        <div className="space-y-6">
+          <Card title="Isi formulir">
+            <DL
+              rows={inquiryFields(row).map((f) => [
+                f.label,
+                <span key={f.name} className="whitespace-pre-line">
+                  {f.value}
+                </span>,
+              ])}
+            />
+          </Card>
+          <Card title="Info">
+            <DL
+              rows={[
+                ["Status", <InquiryStatus key="s" status={row.status} />],
+                ["Halaman", row.page],
+                ["Konteks", row.context],
+                ["Bahasa", row.language],
+              ]}
+            />
+          </Card>
+        </div>
+        <div className="space-y-6">
+          {canEdit && (
+            <Card title="Ubah status">
+              <ActionForm
+                action={updateInquiryStatus}
+                submit="Simpan status"
+                fields={[
+                  { name: "id", label: "", type: "hidden", defaultValue: String(row.id) },
+                  {
+                    name: "status",
+                    label: "Status",
+                    type: "select",
+                    defaultValue: row.status,
+                    options: Object.entries(inquiryStatuses).map(([value, label]) => ({ value, label })),
+                  },
+                ]}
+              />
+            </Card>
+          )}
+          <Notes entity="inquiry" id={String(row.id)} canEdit={canEdit} />
+        </div>
+      </div>
+    </>
+  );
+}

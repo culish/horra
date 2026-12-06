@@ -12,6 +12,7 @@ import {
   type ApplicantInput,
   type ServiceInput,
 } from "@/lib/payments/orders";
+import { recordOrder } from "@/lib/records";
 
 /**
  * Starts a Midtrans Snap checkout for an online order.
@@ -28,7 +29,10 @@ const json = (data: unknown, status = 200) => Response.json(data, { status, head
 
 /** Order ids: [A-Za-z0-9-_.~], max 50 chars. */
 const newOrderId = (prefix: string) =>
-  `${prefix}-${Date.now().toString(36)}-${randomBytes(3).toString("hex")}`.toUpperCase().replace(/[^A-Z0-9._~-]/g, "").slice(0, 50);
+  `${prefix}-${Date.now().toString(36)}-${randomBytes(3).toString("hex")}`
+    .toUpperCase()
+    .replace(/[^A-Z0-9._~-]/g, "")
+    .slice(0, 50);
 
 async function forward(payload: Record<string, unknown>) {
   const webhook = process.env.INQUIRY_WEBHOOK_URL?.trim();
@@ -89,6 +93,21 @@ export async function POST(request: Request) {
       applicant: a,
       submittedAt: new Date().toISOString(),
     });
+    await recordOrder({
+      orderId,
+      kind: "visa",
+      status: "awaiting_payment",
+      amount: price.total,
+      customer: { name: a.fullName, email: a.email, phone: a.phone },
+      description: name,
+      reference: visa.code,
+      details: {
+        language,
+        visa: { id: visa.id, code: visa.code, name, tier },
+        price: { base: price.base, discount: price.discount, total: price.total },
+        applicant: a,
+      },
+    });
 
     try {
       const snap = await createSnapTransaction({
@@ -128,6 +147,16 @@ export async function POST(request: Request) {
       notes: o.notes ?? null,
       page: typeof body.page === "string" ? body.page.slice(0, 200) : null,
       submittedAt: new Date().toISOString(),
+    });
+    await recordOrder({
+      orderId,
+      kind: "service",
+      status: "awaiting_payment",
+      amount: o.amount,
+      customer: { name: o.fullName, email: o.email, phone: o.phone },
+      description: name,
+      reference: o.reference ?? null,
+      details: { language, service: o.service, notes: o.notes ?? null },
     });
 
     try {

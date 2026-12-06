@@ -1,4 +1,5 @@
 import { getStatus, isPaid, verifySignature } from "@/lib/payments/midtrans";
+import { recordPaymentStatus } from "@/lib/records";
 
 /**
  * Midtrans HTTP notification (webhook) endpoint.
@@ -7,7 +8,8 @@ import { getStatus, isPaid, verifySignature } from "@/lib/payments/midtrans";
  *
  * 1. Verifies signature_key with the server key.
  * 2. Re-reads the transaction from Midtrans (the API is the source of truth, not the POST body).
- * 3. Forwards a small JSON event to PAYMENT_WEBHOOK_URL (CRM, Zapier/Make, Google Sheets, email…).
+ * 3. Saves the status for the staff area (/admin) when a database is configured.
+ * 4. Forwards a small JSON event to PAYMENT_WEBHOOK_URL (CRM, Zapier/Make, Google Sheets, email…).
  * Responds non-2xx when forwarding fails, so Midtrans retries the notification.
  */
 
@@ -51,6 +53,16 @@ export async function POST(request: Request) {
     settlementTime: tx.settlementTime ?? null,
     receivedAt: new Date().toISOString(),
   };
+
+  await recordPaymentStatus({
+    orderId: event.orderId,
+    kind: event.kind,
+    status: event.status,
+    paid: event.paid,
+    amount: Number(tx.grossAmount) || 0,
+    paymentType: event.paymentType,
+    reference: event.invoice,
+  });
 
   const webhook = process.env.PAYMENT_WEBHOOK_URL?.trim();
   if (!webhook) {
