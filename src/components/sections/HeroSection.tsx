@@ -1,7 +1,7 @@
 import Link from "@/components/ui/Link";
 import { ArrowRight } from "lucide-react";
 import { Container, ButtonLink } from "@/components/ui/primitives";
-import { ArchipelagoMap } from "@/components/art/ArchipelagoMap";
+import { HeroBackground } from "@/components/sections/sections";
 import { getDivisions } from "@/content/divisions";
 import { getT } from "@/i18n/server";
 
@@ -10,31 +10,25 @@ export async function HeroSection() {
   const divisions = getDivisions(t);
   return (
     <section aria-labelledby="hero-title" data-surface="dark" className="relative overflow-hidden bg-navy text-ivory">
+      <HeroBackground image="home" />
       <Container className="relative pt-14 sm:pt-20 lg:pt-24">
-        <p className="text-[0.9375rem] font-medium text-mist">{t.hero.company}</p>
-        <h1 id="hero-title" className="mt-5 max-w-[62rem] text-display font-semibold text-balance">
+        <p className="text-[0.9375rem] font-medium text-gold">{t.hero.company}</p>
+        <h1 id="hero-title" className="mt-5 max-w-[46rem] text-display font-semibold text-balance">
           {t.hero.title}
         </h1>
 
-        <div className="mt-7 grid items-start gap-8 lg:mt-8 lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-5 lg:pt-2">
-            <p className="max-w-[30rem] text-lead text-mist">{t.hero.lead}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="#divisions" variant="accent">
-                {t.common.exploreOurServices}
-              </ButtonLink>
-              <ButtonLink href="/contact" variant="outline-light">
-                {t.common.contactOurTeam}
-              </ButtonLink>
-            </div>
-          </div>
-          <div className="-mx-5 sm:-mx-8 lg:col-span-7 lg:-mr-24 lg:ml-0 xl:-mr-40">
-            <ArchipelagoMap />
-          </div>
+        <p className="mt-7 max-w-[30rem] text-lead text-mist lg:mt-8">{t.hero.lead}</p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <ButtonLink href="#divisions" variant="accent">
+            {t.common.exploreOurServices}
+          </ButtonLink>
+          <ButtonLink href="/contact" variant="outline-light">
+            {t.common.contactOurTeam}
+          </ButtonLink>
         </div>
       </Container>
 
-      <div className="relative mt-10 border-t border-ivory/12 lg:mt-6">
+      <div className="relative mt-14 border-t border-ivory/12 bg-black/45 backdrop-blur-sm lg:mt-24">
         <Container>
           <ul className="grid divide-y divide-ivory/12 md:grid-cols-3 md:divide-x md:divide-y-0">
             {divisions.map((d) => (
