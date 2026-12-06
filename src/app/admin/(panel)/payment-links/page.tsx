@@ -7,7 +7,7 @@ import { PaymentLinkCreator } from "@/components/admin/PaymentLinkCreator";
 import { Notice } from "@/components/admin/forms";
 import { requireUser } from "@/lib/admin/auth";
 import { linksConfigured } from "@/lib/payments/links";
-import { dbConfigured } from "@/lib/db";
+import { dbProblem } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Link pembayaran" };
 
@@ -21,7 +21,8 @@ export default function PaymentLinksPage() {
 
 async function Content() {
   await connection();
-  if (!dbConfigured()) return <DbMissing />;
+  const problem = await dbProblem();
+  if (problem) return <DbMissing problem={problem} />;
   await requireUser("edit");
   return (
     <>

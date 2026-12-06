@@ -8,7 +8,7 @@ import { ActionForm } from "@/components/admin/forms";
 import { createManualOrder } from "../../../actions";
 import { requireUser } from "@/lib/admin/auth";
 import { manualStatuses, orderStatuses } from "@/lib/admin/data";
-import { dbConfigured } from "@/lib/db";
+import { dbProblem } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Input pembayaran manual" };
 
@@ -22,7 +22,8 @@ export default function NewPaymentPage() {
 
 async function Content() {
   await connection();
-  if (!dbConfigured()) return <DbMissing />;
+  const problem = await dbProblem();
+  if (problem) return <DbMissing problem={problem} />;
   await requireUser("edit");
   return (
     <>

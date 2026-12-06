@@ -6,7 +6,7 @@ import { SetupForm } from "@/components/admin/AuthForms";
 import { DbMissing } from "@/components/admin/Gate";
 import { Loading } from "@/components/admin/ui";
 import { userCount } from "@/lib/admin/auth";
-import { dbConfigured } from "@/lib/db";
+import { dbProblem } from "@/lib/db";
 import { connection } from "next/server";
 
 export const metadata: Metadata = { title: "Admin pertama" };
@@ -24,7 +24,8 @@ export default function SetupPage() {
 
 async function Content() {
   await connection();
-  if (!dbConfigured()) return <DbMissing />;
+  const problem = await dbProblem();
+  if (problem) return <DbMissing problem={problem} />;
   if ((await userCount()) > 0) redirect("/admin/login");
   return (
     <>

@@ -8,7 +8,7 @@ import { inputClass } from "@/components/admin/styles";
 import { buttonClass } from "@/components/ui/primitives";
 import { can, requireUser } from "@/lib/admin/auth";
 import { formatDateTime, listOrders, orderKinds } from "@/lib/admin/data";
-import { dbConfigured } from "@/lib/db";
+import { dbProblem } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Pembayaran" };
 
@@ -25,7 +25,8 @@ export default function PaymentsPage({ searchParams }: PageProps<"/admin/payment
 
 async function Content({ searchParams }: { searchParams: SP }) {
   await connection();
-  if (!dbConfigured()) return <DbMissing />;
+  const problem = await dbProblem();
+  if (problem) return <DbMissing problem={problem} />;
   const user = await requireUser("view");
   const sp = await searchParams;
   const f = { status: one(sp.status), kind: one(sp.kind), q: one(sp.q)?.slice(0, 100) };

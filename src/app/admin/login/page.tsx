@@ -7,7 +7,7 @@ import { LoginForm } from "@/components/admin/AuthForms";
 import { DbMissing } from "@/components/admin/Gate";
 import { Loading } from "@/components/admin/ui";
 import { getSessionUser, userCount } from "@/lib/admin/auth";
-import { dbConfigured } from "@/lib/db";
+import { dbProblem } from "@/lib/db";
 import { connection } from "next/server";
 
 export const metadata: Metadata = { title: "Masuk" };
@@ -25,7 +25,8 @@ export default function LoginPage() {
 
 async function Content() {
   await connection();
-  if (!dbConfigured()) return <DbMissing />;
+  const problem = await dbProblem();
+  if (problem) return <DbMissing problem={problem} />;
   if (await getSessionUser()) redirect("/admin");
   if ((await userCount()) === 0)
     return (

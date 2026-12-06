@@ -9,7 +9,7 @@ import { ActionForm } from "@/components/admin/forms";
 import { resetUserPassword, updateUser } from "../../../actions";
 import { requireUser, roleDescriptions, roleLabels, roles } from "@/lib/admin/auth";
 import { formatDateTime, getUser } from "@/lib/admin/data";
-import { dbConfigured } from "@/lib/db";
+import { dbProblem } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Edit user" };
 
@@ -23,7 +23,8 @@ export default function EditUserPage({ params }: PageProps<"/admin/users/[id]">)
 
 async function Content({ params }: { params: PageProps<"/admin/users/[id]">["params"] }) {
   await connection();
-  if (!dbConfigured()) return <DbMissing />;
+  const problem = await dbProblem();
+  if (problem) return <DbMissing problem={problem} />;
   const me = await requireUser("manageUsers");
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id < 1) notFound();

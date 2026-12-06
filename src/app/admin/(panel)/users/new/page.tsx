@@ -7,7 +7,7 @@ import { Card, Loading, PageTitle } from "@/components/admin/ui";
 import { ActionForm } from "@/components/admin/forms";
 import { createUser } from "../../../actions";
 import { requireUser, roleDescriptions, roleLabels, roles } from "@/lib/admin/auth";
-import { dbConfigured } from "@/lib/db";
+import { dbProblem } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Tambah user" };
 
@@ -21,7 +21,8 @@ export default function NewUserPage() {
 
 async function Content() {
   await connection();
-  if (!dbConfigured()) return <DbMissing />;
+  const problem = await dbProblem();
+  if (problem) return <DbMissing problem={problem} />;
   await requireUser("manageUsers");
   return (
     <>

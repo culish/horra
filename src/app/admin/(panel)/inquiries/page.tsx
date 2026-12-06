@@ -8,7 +8,7 @@ import { inputClass } from "@/components/admin/styles";
 import { buttonClass } from "@/components/ui/primitives";
 import { requireUser } from "@/lib/admin/auth";
 import { formatDateTime, inquiryStatuses, listInquiries, variantLabels } from "@/lib/admin/data";
-import { dbConfigured } from "@/lib/db";
+import { dbProblem } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Inquiry" };
 
@@ -24,7 +24,8 @@ export default function InquiriesPage({ searchParams }: PageProps<"/admin/inquir
 
 async function Content({ searchParams }: { searchParams: PageProps<"/admin/inquiries">["searchParams"] }) {
   await connection();
-  if (!dbConfigured()) return <DbMissing />;
+  const problem = await dbProblem();
+  if (problem) return <DbMissing problem={problem} />;
   await requireUser("view");
   const sp = await searchParams;
   const f = { status: one(sp.status), q: one(sp.q)?.slice(0, 100) };

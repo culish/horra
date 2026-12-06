@@ -7,7 +7,7 @@ import { Card, Empty, Loading, OrderStatus, PageTitle, idr, tdClass, thClass } f
 import { Notice } from "@/components/admin/forms";
 import { requireUser } from "@/lib/admin/auth";
 import { formatDateTime, listOrders, orderKinds, orderSummary } from "@/lib/admin/data";
-import { dbConfigured } from "@/lib/db";
+import { dbProblem } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Ringkasan" };
 
@@ -21,7 +21,8 @@ export default function DashboardPage({ searchParams }: PageProps<"/admin">) {
 
 async function Content({ searchParams }: { searchParams: PageProps<"/admin">["searchParams"] }) {
   await connection();
-  if (!dbConfigured()) return <DbMissing />;
+  const problem = await dbProblem();
+  if (problem) return <DbMissing problem={problem} />;
   const user = await requireUser("view");
   const { denied } = await searchParams;
   const [summary, latest] = await Promise.all([orderSummary(), listOrders({ page: 1 })]);
