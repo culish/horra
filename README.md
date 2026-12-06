@@ -132,7 +132,7 @@ Text lives in `src/i18n/messages/{en,id,zh,bn}.ts`. `en.ts` is the reference and
 
 ### Visa prices, surcharges and the dollar rate
 
-Visa prices are in US dollars (per applicant, standard and optional express) and are edited by staff in `/admin/prices` (table `visa_prices_usd`); `src/content/visa-catalog.ts` holds the defaults. Applicants from the countries in `specialApproval` pay a surcharge, a percentage per country set on the same page. Midtrans only accepts rupiah, so checkout charges the USD total times the rate set there (`settings.usd_rate`, default 18,400). The price is always recalculated on the server in `/api/payments/order`; the amount shown in the browser is never trusted.
+Visa prices are in US dollars (per applicant, standard and optional express) and are edited by staff in `/admin/prices` (table `visa_prices_usd`); `src/content/visa-catalog.ts` holds the defaults. Applicants from the countries in `specialApproval` pay a surcharge, a percentage per country set on the same page. Midtrans only accepts rupiah, so checkout charges the USD total times the rate set there: either the manual rate (`settings.usd_rate`, default 18,400) or, with "Otomatis" ticked, the daily ECB reference rate from frankfurter.dev (refreshed when older than 12 hours, no API key) plus a margin, falling back to the manual rate if it can't be fetched. The price is always recalculated on the server in `/api/payments/order`; the amount shown in the browser is never trusted.
 
 ### Staff area → `/admin`
 

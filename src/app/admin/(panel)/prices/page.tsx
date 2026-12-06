@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import type { Metadata } from "next";
 import { DbMissing } from "@/components/admin/Gate";
-import { Loading, PageTitle } from "@/components/admin/ui";
+import { Loading, PageTitle, idr } from "@/components/admin/ui";
+import { formatDateTime } from "@/lib/admin/data";
 import { PricesForm, type PriceCard } from "@/components/admin/PricesForm";
 import { requireUser } from "@/lib/admin/auth";
 import { dbProblem } from "@/lib/db";
@@ -25,7 +26,7 @@ async function Content() {
   const problem = await dbProblem();
   if (problem) return <DbMissing problem={problem} />;
   await requireUser("edit");
-  const { catalog, surcharges, rate } = await getPricing();
+  const { catalog, surcharges, rate, rateSettings, live } = await getPricing();
   const names = messages.apply.visas;
   const country = new Intl.DisplayNames(["id"], { type: "region" });
 
@@ -40,8 +41,25 @@ async function Content() {
   const extra: PriceCard[] = [
     {
       title: "Kurs pembayaran",
-      note: "Midtrans hanya menerima rupiah: total USD dikali kurs ini saat checkout.",
-      fields: [{ name: "usd_rate", label: "1 USD =", unit: "IDR", value: String(rate), required: true }],
+      note: [
+        `Midtrans hanya menerima rupiah: total USD dikali kurs ini. Dipakai sekarang: 1 USD = ${idr(rate)}.`,
+        rateSettings.auto
+          ? live
+            ? `Kurs pasar ${idr(live.rate)} (ECB, ${formatDateTime(live.at)}) + margin, diperbarui otomatis setiap hari.`
+            : "Kurs otomatis belum bisa diambil, jadi kurs manual yang dipakai."
+          : "Centang Otomatis agar kurs mengikuti kurs pasar harian; kurs manual tetap jadi cadangan.",
+      ].join(" "),
+      fields: [
+        { name: "usd_rate_auto", label: "Otomatis (kurs harian)", type: "checkbox", checked: rateSettings.auto },
+        { name: "usd_rate_margin", label: "Margin", unit: "%", value: String(rateSettings.margin) },
+        {
+          name: "usd_rate",
+          label: "Kurs manual",
+          unit: "IDR",
+          value: String(rateSettings.manual),
+          required: true,
+        },
+      ],
     },
     ...specialApproval.map((c) => ({
       title: country.of(c) ?? c,
